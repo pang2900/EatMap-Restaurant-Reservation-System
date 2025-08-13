@@ -46,7 +46,7 @@
 
 1. **克隆專案**
 ```bash
-git clone https://github.com/您的使用者名稱/EatMap-Restaurant-Reservation-System.git
+git clone https://github.com/pang2900/EatMap-Restaurant-Reservation-System.git
 cd EatMap-Restaurant-Reservation-System
 ```
 
@@ -125,11 +125,11 @@ EatMapTeamWork/
 
 ## 📞 聯絡資訊
 
-- 專案連結：[https://github.com/您的使用者名稱/EatMap-Restaurant-Reservation-System](https://github.com/您的使用者名稱/EatMap-Restaurant-Reservation-System)
-- 問題回報：[Issues](https://github.com/您的使用者名稱/EatMap-Restaurant-Reservation-System/issues)
+- 專案連結：[https://github.com/pang2900/EatMap-Restaurant-Reservation-System](https://github.com/pang2900/EatMap-Restaurant-Reservation-System)
+- 問題回報：[Issues](https://github.com/pang2900/EatMap-Restaurant-Reservation-System/issues)
 
 ## ⭐ 如果這個專案對您有幫助，請給個星星！
 
 ---
 
-**注意**：這是一個展示專案，請勿在生產環境中使用預設的密碼和金鑰。 
+**注意**：這是一個展示專案，請勿在環境中使用預設的密碼和金鑰。 
