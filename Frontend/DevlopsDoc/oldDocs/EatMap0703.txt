@@ -1,0 +1,672 @@
+-- ================================================
+-- 完整整合後的資料庫建置SQL - EatMapV2 (已移除外鍵)
+-- 已整合統一通知表，移除重複的預約通知表
+-- ================================================
+
+-- ================================================
+-- 建立資料庫
+-- ================================================
+CREATE DATABASE EatMapV2;
+GO
+
+USE EatMapV2;
+GO
+
+-- ================================================
+-- 會員管理系統資料庫建表SQL
+-- ================================================
+
+-- 1. 會員狀態表
+CREATE TABLE Status (
+    StatusID INT NOT NULL PRIMARY KEY,
+    StatusName NVARCHAR(50) NOT NULL,
+    Description NVARCHAR(255) NULL
+);
+
+-- 2. 角色定義表
+CREATE TABLE Roles (
+    RoleID INT NOT NULL PRIMARY KEY,
+    RoleName NVARCHAR(50) NOT NULL UNIQUE,
+    Level INT NOT NULL DEFAULT(1),
+    Permissions NVARCHAR(MAX) NULL,
+    Description NVARCHAR(255) NULL,
+    Status NVARCHAR(20) NULL DEFAULT('Active'),
+    CreatedDate DATETIME2(7) NOT NULL DEFAULT(GETDATE()),
+    UpdatedDate DATETIME2(7) NULL DEFAULT(GETDATE())
+);
+
+-- 3. 會員等級設定表
+CREATE TABLE MemberLevelConfig (
+    LevelID INT NOT NULL PRIMARY KEY,
+    LevelName NVARCHAR(50) NOT NULL,
+    MinPoints INT NOT NULL DEFAULT(0),
+    Benefits NVARCHAR(400) NULL,
+    Description NVARCHAR(200) NULL
+);
+
+-- 4. 會員主檔表
+CREATE TABLE Members (
+    MemberID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    Nickname NVARCHAR(50) NOT NULL,
+    Phone VARCHAR(25) NOT NULL,
+    Avatar NVARCHAR(255) NULL,
+    Avatar_border_color NVARCHAR(255) NULL,
+    RegisterDate DATETIME2(0) NOT NULL DEFAULT(GETDATE()),
+    BirthDate DATE NULL,
+    Points INT NOT NULL DEFAULT(0),
+    Level INT NOT NULL DEFAULT(1),
+    LastLoginDate DATETIME2(0) NULL,
+    StatusID INT NOT NULL DEFAULT(1),
+    IsTemp BIT NOT NULL DEFAULT(0),
+    Note NVARCHAR(255) NULL
+);
+
+-- 5. 會員登入方式表
+CREATE TABLE MemberLogins (
+    MemberLoginID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    MemberID INT NOT NULL,
+    LoginProvider NVARCHAR(20) NOT NULL,
+    ProviderKey NVARCHAR(100) NOT NULL,
+    PasswordHash NVARCHAR(255) NULL,
+    Verified BIT NOT NULL DEFAULT(0),
+    BindDate DATETIME2(3) NOT NULL DEFAULT(GETDATE()),
+    BiometricType NVARCHAR(20) NULL,
+    BiometricTemplate NVARCHAR(MAX) NULL,
+    DeviceId NVARCHAR(100) NULL,
+    BiometricHash NVARCHAR(255) NULL,
+    CONSTRAINT UK_MemberLogins_Provider UNIQUE (MemberID, LoginProvider, ProviderKey)
+);
+
+-- 6. 會員角色關聯表
+CREATE TABLE MemberRoles (
+    MemberRoleID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    MemberID INT NOT NULL,
+    RoleID INT NOT NULL,
+    EffectiveDate DATETIME2(7) NOT NULL DEFAULT(GETDATE()),
+    ExpireDate DATETIME2(7) NULL,
+    Status NVARCHAR(20) NOT NULL DEFAULT('Active'),
+    CreatedDate DATETIME2(7) NOT NULL DEFAULT(GETDATE()),
+    UpdatedDate DATETIME2(7) NULL DEFAULT(GETDATE()),
+    Note NVARCHAR(255) NULL
+);
+
+-- 7. 會員積分記錄表
+CREATE TABLE MemberPointLog (
+    PointLogID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    MemberID INT NOT NULL,
+    Points INT NOT NULL,
+    Type NVARCHAR(30) NOT NULL,
+    Description NVARCHAR(255) NULL,
+    BalanceBefore INT NOT NULL,
+    BalanceAfter INT NOT NULL,
+    ExpireDate DATETIME2(7) NULL,
+    Status NVARCHAR(20) NULL DEFAULT('Active'),
+    SourceID INT NULL,
+    CreatedDate DATETIME2(7) NOT NULL DEFAULT(GETDATE())
+);
+
+-- 8. 會員黑名單表
+CREATE TABLE MemberBlacklist (
+    BlacklistID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    MemberID INT NOT NULL,
+    Reason NVARCHAR(255) NOT NULL,
+    BannedDate DATETIME2(0) NOT NULL DEFAULT(GETDATE()),
+    ExpireDate DATETIME2(0) NULL,
+    Status NVARCHAR(20) NULL DEFAULT('Active'),
+    Notes NVARCHAR(255) NULL
+);
+
+-- 9. 會員操作日誌表
+CREATE TABLE MemberActionLog (
+    LogID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    MemberID INT NULL,
+    Action NVARCHAR(50) NOT NULL,
+    Description NVARCHAR(400) NULL,
+    TargetType NVARCHAR(50) NULL,
+    TargetId INT NULL,
+    IP NVARCHAR(40) NULL,
+    UserAgent NVARCHAR(200) NULL,
+    Status NVARCHAR(20) NULL DEFAULT('Success'),
+    CreatedDate DATETIME2(7) NOT NULL DEFAULT(GETDATE())
+);
+
+-- 10. 會員申訴表
+CREATE TABLE MemberAppeal (
+    AppealID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    MemberID INT NOT NULL,
+    Type NVARCHAR(30) NOT NULL,
+    Subject NVARCHAR(100) NOT NULL,
+    Reason NVARCHAR(400) NOT NULL,
+    Status NVARCHAR(20) NOT NULL DEFAULT('Pending'),
+    AdminResponse NVARCHAR(400) NULL,
+    ProcessedBy INT NULL,
+    CreatedDate DATETIME2(7) NOT NULL DEFAULT(GETDATE()),
+    UpdatedDate DATETIME2(7) NULL
+);
+
+-- 11. 餐廳職位角色表
+CREATE TABLE RestaurantStaffRole (
+    StaffRoleID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    RoleName NVARCHAR(50) NOT NULL,
+    Permission NVARCHAR(MAX) NULL,
+    Description NVARCHAR(200) NULL,
+    IsActive BIT NOT NULL DEFAULT(1)
+);
+
+-- 12. 餐廳員工表
+CREATE TABLE RestaurantStaff (
+    RestaurantStaffID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    MemberID INT NOT NULL,
+    RestaurantID INT NOT NULL,
+    StaffRoleID INT NOT NULL,
+    JoinedDate DATETIME2(7) NOT NULL DEFAULT(GETDATE()),
+    IsActive BIT NOT NULL DEFAULT(1),
+    Note NVARCHAR(200) NULL
+);
+
+-- 13. 系統操作紀錄表 for Admin
+CREATE TABLE SystemLog (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    LogType NVARCHAR(50) NOT NULL,
+    Message NVARCHAR(MAX) NOT NULL,
+    OperatorId INT NULL,
+    OperatorName NVARCHAR(50) NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT(GETDATE()),
+    IpAddress NVARCHAR(50) NULL
+);
+
+-- 14. 統一通知表 (整合所有通知功能，包含預約通知)
+CREATE TABLE Notifications (
+    NotificationID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    
+    -- 接收者資訊
+    ReceiverMemberID INT NOT NULL,                      -- 接收通知的會員ID
+    
+    -- 發送者資訊
+    SenderMemberID INT NULL,                             -- 發送者會員ID（系統通知時為NULL）
+    SenderType NVARCHAR(20) NOT NULL DEFAULT('System'),  -- 發送者類型：System, Member, Restaurant
+    
+    -- 通知內容
+    NotificationType NVARCHAR(30) NOT NULL,             -- 通知類型：Comment, Like, Mention, System, Reservation, Order, Point, Appeal
+    Title NVARCHAR(100) NOT NULL,                        -- 通知標題
+    Content NVARCHAR(400) NOT NULL,                      -- 通知內容
+    
+    -- 目標資源（可選）
+    TargetType NVARCHAR(50) NULL,                       -- 目標類型：Comment, Order, Reservation, Restaurant
+    TargetID INT NULL,                                   -- 目標ID
+    
+    -- 通知狀態
+    IsRead BIT NOT NULL DEFAULT(0),                      -- 是否已讀
+    ReadDate DATETIME2(7) NULL,                          -- 讀取時間
+    
+    -- 發送方式控制
+    IsPush BIT NOT NULL DEFAULT(1),                      -- 是否推播
+    IsEmail BIT NOT NULL DEFAULT(0),                     -- 是否Email
+    IsSMS BIT NOT NULL DEFAULT(0),                       -- 是否簡訊
+    
+    -- 發送狀態
+    PushStatus NVARCHAR(20) NULL,                        -- 推播狀態：Success, Failed, Pending
+    EmailStatus NVARCHAR(20) NULL,                       -- Email狀態
+    SMSStatus NVARCHAR(20) NULL,                         -- 簡訊狀態
+    
+    -- 優先級和過期
+    Priority INT NOT NULL DEFAULT(1),                    -- 優先級：1=低, 2=中, 3=高, 4=緊急
+    ExpireDate DATETIME2(7) NULL,                        -- 過期時間
+    
+    -- 時間戳記
+    CreatedDate DATETIME2(7) NOT NULL DEFAULT(GETDATE()),
+    UpdatedDate DATETIME2(7) NULL
+);
+
+-- ================================================
+-- 餐廳管理系統
+-- ================================================
+
+-- 15. 餐廳基本資料
+CREATE TABLE Restaurants (
+    RestaurantID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    Name NVARCHAR(100) NOT NULL,
+    Address NVARCHAR(150) NOT NULL,
+    Latitude DECIMAL(9,6) NOT NULL,
+    Longitude DECIMAL(9,6) NOT NULL,
+    Phone NVARCHAR(20) NOT NULL,
+    PriceRange NVARCHAR(10) NOT NULL,
+    ServiceMode NVARCHAR(50) NOT NULL,
+    CreatedDate DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME(),
+    LastModifiedBy NVARCHAR(50) NULL,
+    UpdatedDate DATETIME2(3) NULL,
+    IsActive NVARCHAR(20) NOT NULL DEFAULT('Active')
+);
+
+-- 16. 餐廳營業時間
+CREATE TABLE RestaurantHours (
+    RestaurantHourID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    RestaurantID INT NOT NULL,
+    WeekDay INT NOT NULL,
+    OpenTime TIME(0) NOT NULL,
+    CloseTime TIME(0) NOT NULL,
+    Note NVARCHAR(255) NULL
+);
+
+-- 17. 餐廳描述
+CREATE TABLE RestaurantDescriptions (
+    DescriptionID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    RestaurantID INT NOT NULL,
+    DescriptionText NVARCHAR(MAX) NOT NULL,
+    CreatedDate DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME(),
+    UpdatedDate DATETIME2(3) NULL
+);
+
+-- 18. 餐廳分類
+CREATE TABLE Categories (
+    CategoryID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    CategoryName NVARCHAR(50) NOT NULL,
+    CreatedDate DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME()
+);
+
+-- 19. 餐廳分類對應
+CREATE TABLE RestaurantCategoryMap (
+    RestaurantID INT NOT NULL,
+    CategoryID INT NOT NULL,
+    PRIMARY KEY (RestaurantID, CategoryID)
+);
+
+-- 20. 餐廳照片
+CREATE TABLE RestaurantPhotos (
+    PhotoID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    RestaurantID INT NOT NULL,
+    PhotoUrl NVARCHAR(MAX) NOT NULL,
+    IsPrimary BIT NOT NULL DEFAULT(0),
+    UploadedDate DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME()
+);
+
+-- 21. 用餐規則
+CREATE TABLE Policy (
+    PolicyID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    PolicyName NVARCHAR(50) NOT NULL,
+    PolicyDescription NVARCHAR(255) NULL,
+    PolicyPhoto NVARCHAR(100) NULL,
+    CreatedDate DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME(),
+    UpdatedDate DATETIME2(3) NULL
+);
+
+-- 22. 餐廳規則中介表
+CREATE TABLE RestaurantPolicyMap (
+    RestaurantID INT NOT NULL,
+    PolicyID INT NOT NULL,
+    PRIMARY KEY (RestaurantID, PolicyID)
+);
+
+-- 23. 餐廳營業日曆
+CREATE TABLE RestaurantCalendar (
+    CalendarID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    RestaurantID INT NOT NULL,
+    EventDate DATE NOT NULL,
+    StartTime TIME(0) NULL,
+    EndTime TIME(0) NULL,
+    EventType NVARCHAR(30) NOT NULL,
+    Description NVARCHAR(255) NULL,
+    CreatedDate DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME(),
+    UpdatedDate DATETIME2(3) NULL
+);
+
+-- ================================================
+-- 菜單管理系統
+-- ================================================
+
+-- 24. 菜單分類
+CREATE TABLE MenuCategories (
+    MenuCategoryID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    CategoryName NVARCHAR(50) NOT NULL
+);
+
+-- 25. 加購群組
+CREATE TABLE ItemOptionGroup (
+    OptionGroupID INT PRIMARY KEY IDENTITY(1,1),
+    GroupName NVARCHAR(100) NOT NULL,
+    Description NVARCHAR(255),
+    SelectionType NVARCHAR(20) DEFAULT 'multiple',
+    MaxSelectable INT NULL,
+    SortOrder INT DEFAULT 100,
+    CreatedAt DATETIME DEFAULT GETDATE(),
+    UpdatedAt DATETIME DEFAULT GETDATE()
+);
+
+-- 26. 菜單項目
+CREATE TABLE Menu (
+    MenuID INT PRIMARY KEY IDENTITY(1,1),
+    RestaurantID INT NOT NULL,
+    MenuCategoryID INT,
+    Name NVARCHAR(150) NOT NULL,
+    Description NVARCHAR(MAX),
+    Price INT NOT NULL,
+    IsAvailable BIT NOT NULL DEFAULT 1,
+    ImageURL NVARCHAR(MAX),
+    SortOrder INT DEFAULT 100,
+    CreatedAt DATETIME DEFAULT GETDATE(),
+    UpdatedAt DATETIME DEFAULT GETDATE()
+);
+
+-- 27. 菜單與加購群組的關聯
+CREATE TABLE MenuOptionGroup (
+    MenuID INT NOT NULL,
+    OptionGroupID INT NOT NULL,
+    PRIMARY KEY (MenuID, OptionGroupID)
+);
+
+-- 28. 加購選項
+CREATE TABLE ItemOption (
+    ItemOptionID INT PRIMARY KEY IDENTITY(1,1),
+    OptionGroupID INT NOT NULL,
+    OptionName NVARCHAR(100) NOT NULL,
+    Price INT NOT NULL DEFAULT 0,
+    IsDefault BIT NOT NULL DEFAULT 0,
+    SortOrder INT DEFAULT 100,
+    CreatedAt DATETIME DEFAULT GETDATE(),
+    UpdatedAt DATETIME DEFAULT GETDATE()
+);
+
+-- ================================================
+-- 預約管理系統
+-- ================================================
+
+-- 29. 預付金設定
+CREATE TABLE AdvancePayment (
+    AdvancePaymentID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    AdvanceCost INT NOT NULL,
+    IsActive INT NOT NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    LastModifiedBy NVARCHAR(50) NOT NULL,
+    UpdatedDate DATETIME NOT NULL
+);
+
+-- 30. 可預約時段
+CREATE TABLE AvailableDateTimeSlot (
+    AvailableDateTimeID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    RestaurantID INT NOT NULL,
+    AvailableDate DATETIME NOT NULL,
+    AvailableTime TIME(7) NOT NULL,
+    MaxGuests INT NOT NULL,
+    IsActive INT NOT NULL,
+    ReservePeriod INT NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    LastModifiedBy NVARCHAR(50) NOT NULL,
+    UpdatedDate DATETIME NOT NULL
+);
+
+-- 31. 自動產生時段設定
+CREATE TABLE AutoGenerateTime (
+    AutoGenerateTimeID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    RestaurantID INT NOT NULL,
+    AutoGDate DATE NOT NULL,
+    AutoGTime TIME NOT NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    LastModifiedBy NVARCHAR(50) NOT NULL,
+    UpdatedDate DATETIME NOT NULL
+);
+
+-- 32. 預約記錄
+CREATE TABLE Reservation (
+    ReservationID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    MemberID INT NOT NULL,
+    RestaurantID INT NOT NULL,
+    ReserveDate DATE NOT NULL,
+    ReserveTime TIME(7) NOT NULL,
+    ReserveNumber INT NOT NULL,
+    ReserveNote NVARCHAR(200) NULL,
+    ReserveStatus INT NULL,
+    Phone NVARCHAR(20) NOT NULL,
+    CancelReason NVARCHAR(100) NULL,
+    CancelDate DATETIME NULL,
+    IsConfirmed BIT NOT NULL,
+    ConfirmedDate DATETIME NULL,
+    ConfirmedBy NVARCHAR(50) NULL,
+    AdvancePay BIT NOT NULL,
+    AdvancePaymentID INT NULL,
+    PaymentOrderNo NVARCHAR(50) NULL,
+    PaymentStatus INT NULL,
+    PaymentDate DATETIME NULL,
+    PaymentResponse NVARCHAR(MAX) NULL,
+    IsActive INT NOT NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    LastModifiedBy NVARCHAR(50) NOT NULL,
+    UpdatedDate DATETIME NOT NULL
+);
+
+-- ================================================
+-- 訂單管理系統
+-- ================================================
+
+-- 33. 訂單主檔
+CREATE TABLE Orders (
+    OrderID INT PRIMARY KEY IDENTITY(1,1),
+    MemberID INT NOT NULL,
+    RestaurantID INT NOT NULL,
+    OrderTime DATETIME NOT NULL DEFAULT GETDATE(),
+    TotalAmount INT NOT NULL,
+    IsPaid BIT NOT NULL DEFAULT 0,
+    PaymentMethod NVARCHAR(50) NULL,
+    PaymentStatus NVARCHAR(50) DEFAULT 'Pending',
+    OrderStatus NVARCHAR(50) DEFAULT 'Pending',
+    CreatedAt DATETIME DEFAULT GETDATE(),
+    UpdatedAt DATETIME DEFAULT GETDATE()
+);
+
+-- 34. 訂單明細
+CREATE TABLE OrderDetail (
+    OrderDetailID INT PRIMARY KEY IDENTITY(1,1),
+    OrderID INT NOT NULL,
+    MenuID INT NOT NULL,
+    MenuNameSnapshot NVARCHAR(150) NOT NULL,
+    Quantity INT NOT NULL,
+    Note NVARCHAR(255),
+    UnitPriceSnapshot INT NOT NULL
+);
+
+-- 35. 加購選項明細
+CREATE TABLE OrderDetailOption (
+    OrderDetailID INT NOT NULL,
+    ItemOptionID INT NOT NULL,
+    Quantity INT NOT NULL DEFAULT 1,
+    PriceSnapshot INT NOT NULL,
+    Note NVARCHAR(255),
+    PRIMARY KEY (OrderDetailID, ItemOptionID)
+);
+
+-- 36. 支付紀錄
+CREATE TABLE PaymentLog (
+    PaymentLogID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    OrderID INT NOT NULL,
+    MemberID INT NOT NULL,
+    Amount INT NOT NULL,
+    PaymentMethod NVARCHAR(50) NOT NULL,
+    PaymentStatus NVARCHAR(20) NOT NULL,
+    TransactionNo NVARCHAR(100) NULL,
+    PaidAt DATETIME NULL,
+    Description NVARCHAR(255) NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE())
+);
+
+-- ================================================
+-- 評論與申訴系統
+-- ================================================
+
+-- 37. 餐廳評論
+CREATE TABLE Comment (
+    CommentID INT PRIMARY KEY IDENTITY(1,1),
+    RestaurantID INT,
+    MemberID INT,
+    Title NVARCHAR(255),
+    Content NVARCHAR(MAX),
+    EnviromentStar INT,
+    FoodStar INT,
+    ServiceStar INT,
+    MoneyRange INT,
+    CommentDate DATETIME DEFAULT GETDATE(),
+    State BIT DEFAULT 1,
+    StateReason NVARCHAR(255),
+    CommentPhotoID INT,
+    ParentCommentID INT,
+    Good INT DEFAULT 0,
+    PointLogID INT
+);
+
+-- 38. 評論照片表
+CREATE TABLE CommentPhotos (
+    CommentPhotoID INT PRIMARY KEY IDENTITY(1,1),
+    CommentID INT,
+    PhotoURL NVARCHAR(500),
+    IsPrimary BIT DEFAULT 0,
+    UploadDate DATETIME DEFAULT GETDATE()
+);
+
+-- 39. 檢舉表
+CREATE TABLE Report (
+    ReportID INT PRIMARY KEY IDENTITY(1,1),
+    ReportType NVARCHAR(100),
+    CommentID INT,
+    MemberID INT,
+    ReportDate DATETIME DEFAULT GETDATE()
+);
+
+-- 40. 評論按讚表
+CREATE TABLE CommentLikes (
+    CommentLikeID INT PRIMARY KEY IDENTITY(1,1),
+    CommentID INT,
+    MemberID INT,
+    LikedDate DATETIME DEFAULT GETDATE()
+);
+
+-- 41. 評論收藏表
+CREATE TABLE CommentSaves (
+    SaveID INT PRIMARY KEY IDENTITY(1,1),
+    CommentID INT,
+    MemberID INT,
+    SavedDate DATETIME DEFAULT GETDATE()
+);
+
+-- 42. 評論標註表
+CREATE TABLE CommentMentions (
+    MentionID INT PRIMARY KEY IDENTITY(1,1),
+    CommentID INT,
+    MentionedMemberID INT
+);
+
+-- ================================================
+-- 建立索引以提升查詢效能
+-- ================================================
+
+-- Members 表索引
+CREATE INDEX IX_Members_Phone ON Members(Phone);
+CREATE INDEX IX_Members_StatusID ON Members(StatusID);
+CREATE INDEX IX_Members_Level ON Members(Level);
+CREATE INDEX IX_Members_RegisterDate ON Members(RegisterDate);
+
+-- MemberLogins 表索引
+CREATE INDEX IX_MemberLogins_MemberID ON MemberLogins(MemberID);
+CREATE INDEX IX_MemberLogins_LoginProvider ON MemberLogins(LoginProvider);
+CREATE INDEX IX_MemberLogins_ProviderKey ON MemberLogins(ProviderKey);
+CREATE INDEX IX_MemberLogins_Verified ON MemberLogins(Verified);
+
+-- MemberRoles 表索引
+CREATE INDEX IX_MemberRoles_MemberID ON MemberRoles(MemberID);
+CREATE INDEX IX_MemberRoles_RoleID ON MemberRoles(RoleID);
+CREATE INDEX IX_MemberRoles_Status ON MemberRoles(Status);
+CREATE INDEX IX_MemberRoles_EffectiveDate ON MemberRoles(EffectiveDate);
+
+-- MemberPointLog 表索引
+CREATE INDEX IX_MemberPointLog_MemberID ON MemberPointLog(MemberID);
+CREATE INDEX IX_MemberPointLog_Type ON MemberPointLog(Type);
+CREATE INDEX IX_MemberPointLog_CreatedDate ON MemberPointLog(CreatedDate);
+
+-- MemberActionLog 表索引
+CREATE INDEX IX_MemberActionLog_MemberID ON MemberActionLog(MemberID);
+CREATE INDEX IX_MemberActionLog_Action ON MemberActionLog(Action);
+CREATE INDEX IX_MemberActionLog_CreatedDate ON MemberActionLog(CreatedDate);
+
+-- MemberBlacklist 表索引
+CREATE INDEX IX_MemberBlacklist_MemberID ON MemberBlacklist(MemberID);
+CREATE INDEX IX_MemberBlacklist_Status ON MemberBlacklist(Status);
+
+-- MemberAppeal 表索引
+CREATE INDEX IX_MemberAppeal_MemberID ON MemberAppeal(MemberID);
+CREATE INDEX IX_MemberAppeal_Status ON MemberAppeal(Status);
+CREATE INDEX IX_MemberAppeal_ProcessedBy ON MemberAppeal(ProcessedBy);
+
+-- RestaurantStaff 表索引
+CREATE INDEX IX_RestaurantStaff_MemberID ON RestaurantStaff(MemberID);
+CREATE INDEX IX_RestaurantStaff_RestaurantID ON RestaurantStaff(RestaurantID);
+CREATE INDEX IX_RestaurantStaff_StaffRoleID ON RestaurantStaff(StaffRoleID);
+
+-- 統一通知表索引
+CREATE INDEX IX_Notifications_ReceiverMemberID ON Notifications(ReceiverMemberID);
+CREATE INDEX IX_Notifications_NotificationType ON Notifications(NotificationType);
+CREATE INDEX IX_Notifications_IsRead ON Notifications(IsRead);
+CREATE INDEX IX_Notifications_CreatedDate ON Notifications(CreatedDate);
+CREATE INDEX IX_Notifications_Priority ON Notifications(Priority);
+CREATE INDEX IX_Notifications_ExpireDate ON Notifications(ExpireDate);
+CREATE INDEX IX_Notifications_Member_Unread ON Notifications(ReceiverMemberID, IsRead, CreatedDate);
+CREATE INDEX IX_Notifications_SenderMemberID ON Notifications(SenderMemberID);
+CREATE INDEX IX_Notifications_Target ON Notifications(TargetType, TargetID);
+
+-- Restaurants 表索引
+CREATE INDEX IX_Restaurants_IsActive ON Restaurants(IsActive);
+CREATE INDEX IX_Restaurants_CreatedDate ON Restaurants(CreatedDate);
+CREATE INDEX IX_Restaurants_Location ON Restaurants(Latitude, Longitude);
+
+-- Orders 表索引
+CREATE INDEX IX_Orders_MemberID ON Orders(MemberID);
+CREATE INDEX IX_Orders_RestaurantID ON Orders(RestaurantID);
+CREATE INDEX IX_Orders_OrderTime ON Orders(OrderTime);
+CREATE INDEX IX_Orders_OrderStatus ON Orders(OrderStatus);
+CREATE INDEX IX_Orders_PaymentStatus ON Orders(PaymentStatus);
+
+-- Reservation 表索引
+CREATE INDEX IX_Reservation_MemberID ON Reservation(MemberID);
+CREATE INDEX IX_Reservation_RestaurantID ON Reservation(RestaurantID);
+CREATE INDEX IX_Reservation_ReserveDate ON Reservation(ReserveDate);
+CREATE INDEX IX_Reservation_ReserveStatus ON Reservation(ReserveStatus);
+
+-- Comment 表索引
+CREATE INDEX IX_Comment_RestaurantID ON Comment(RestaurantID);
+CREATE INDEX IX_Comment_MemberID ON Comment(MemberID);
+CREATE INDEX IX_Comment_CommentDate ON Comment(CommentDate);
+CREATE INDEX IX_Comment_State ON Comment(State);
+
+-- ================================================
+-- 使用統一通知表處理預約通知的範例
+-- ================================================
+
+/*
+-- 預約確認通知範例
+INSERT INTO Notifications (
+    ReceiverMemberID, NotificationType, Title, Content,
+    TargetType, TargetID, IsPush, IsEmail, Priority
+) VALUES (
+    @MemberID, 'Reservation', '預約確認通知', 
+    '您的預約已確認，預約時間：' + CONVERT(VARCHAR, @ReserveDate, 111) + ' ' + CONVERT(VARCHAR, @ReserveTime, 8),
+    'Reservation', @ReservationID, 1, 1, 2
+);
+
+-- 預約提醒通知範例
+INSERT INTO Notifications (
+    ReceiverMemberID, NotificationType, Title, Content,
+    TargetType, TargetID, IsPush, IsEmail, Priority
+) VALUES (
+    @MemberID, 'Reservation', '預約提醒', 
+    '您的預約即將到期，請準時前往餐廳用餐',
+    'Reservation', @ReservationID, 1, 0, 3
+);
+
+-- 預約取消通知範例
+INSERT INTO Notifications (
+    ReceiverMemberID, NotificationType, Title, Content,
+    TargetType, TargetID, IsPush, IsEmail, Priority
+) VALUES (
+    @MemberID, 'Reservation', '預約取消通知', 
+    '您的預約已取消，如有疑問請聯繫客服',
+    'Reservation', @ReservationID, 1, 1, 2
+);
+*/
+
+

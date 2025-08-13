@@ -1,0 +1,242 @@
+🍽️ 餐廳評論系統資料庫架構教學文檔（子模組）
+
+📚 一、模組設計理念與應用場景
+本模組主要處理使用者對餐廳的評論、圖片上傳、評論內容審核與檢舉機制。具備評論打分、圖片上傳、上下架狀態、子評論、按讚機制與使用者檢舉等完整互動功能，能靈活應對社群互動與內容稽核需求。
+
+---
+
+📐 二、資料表與關聯結構
+
+Comment (評論)
+├── RestaurantID (餐廳ID) \[FK]
+├── MemberID (評論人ID) \[FK]
+├── Title / Content (標題 / 內容)
+├── 星等：環境 / 食物 / 服務
+├── 金額區間 MoneyRange
+├── 上下架狀態 State / StateReason
+├── CommentDate (評論日期)
+├── 子評論關聯 ParentCommentID \[FK]
+├── 按讚數 Good
+├── 點數紀錄 PointLogID \[FK]
+└── 評論照片 CommentPhotoID \[FK]
+
+RestaurantPhotos (評論照片表)
+├── CommentPhotoID (主鍵)
+├── CommentID (評論ID) \[FK]
+├── PhotoURL (圖片路徑)
+├── IsPrimary (是否為主圖)
+└── UploadDate (上傳時間)
+
+Report (檢舉)
+├── ReportID (主鍵)
+├── ReportType (檢舉類型)
+├── CommentID (被檢舉評論) \[FK]
+└── MemberID (檢舉人) \[FK]
+
+CommentLikes（評論按讚表）
+├── CommentLikeID (主鍵)
+├── CommentID (評論ID) \[FK]
+├── MemberID (按讚者ID) \[FK]
+└── LikedDate (按讚時間)
+
+CommentSaves（評論收藏表）
+├── SaveID (主鍵)
+├── CommentID (評論ID) [FK]
+├── MemberID (收藏者ID) [FK]
+└── SavedDate (收藏時間)
+
+CommentMentions（評論標註表）
+├── MentionID (主鍵)
+├── CommentID (所屬評論ID) [FK]
+└── MentionedMemberID (被標註的會員ID) [FK]
+
+Notifications（通知表）
+├── NotificationID (主鍵)
+├── MemberID (接收通知者ID) [FK]
+├── SenderID (觸發通知者ID) [FK]
+├── Type (通知類型：mention / like / reply / share)
+├── TargetCommentID (目標評論ID) [FK]
+├── Message (通知摘要內容)
+├── IsRead (是否已讀，預設為 0)
+└── CreatedAt (通知產生時間)
+
+---
+
+🧾 三、資料表詳細說明
+
+3.1 Comment（評論主表）
+
+| 欄位名稱          | 類型     | 說明                         |
+| ----------------- | -------- | ---------------------------- |
+| `CommentID`       | int, PK  | 評論唯一識別碼               |
+| `RestaurantID`    | int, FK  | 所屬餐廳                     |
+| `MemberID`        | int, FK  | 評論人                       |
+| `Title`           | nvarchar | 評論標題                     |
+| `Content`         | nvarchar | 評論內容                     |
+| `EnviromentStar`  | int      | 環境星數（1\~5）             |
+| `FoodStar`        | int      | 食物星數（1\~5）             |
+| `ServiceStar`     | int      | 服務星數（1\~5）             |
+| `MoneyRange`      | int      | 金額範圍（可對應價位代碼）   |
+| `CommentDate`     | datetime | 評論日期                     |
+| `State`           | bit      | 是否上架（1：上架、0：下架） |
+| `StateReason`     | nvarchar | 下架原因（如違規、濫用等）   |
+| `CommentPhotoID`  | int, FK  | 評論照片主鍵（對應主圖）     |
+| `ParentCommentID` | int, FK  | 若為子評論則填上層ID         |
+| `Good`            | int      | 按讚數（快取用）             |
+| `PointLogID`      | int, FK  | 點數紀錄關聯                 |
+
+3.2 RestaurantPhotos（評論圖片表）
+
+| 欄位名稱         | 類型     | 說明               |
+| ---------------- | -------- | ------------------ |
+| `CommentPhotoID` | int, PK  | 照片唯一識別碼     |
+| `CommentID`      | int, FK  | 所屬評論           |
+| `PhotoURL`       | nvarchar | 圖片檔案路徑       |
+| `IsPrimary`      | bit      | 是否為主圖（1：是）|
+| `UploadDate`     | datetime | 上傳時間戳記       |
+
+3.3 Report（檢舉表）
+
+| 欄位名稱     | 類型     | 說明                                 |
+| ------------ | -------- | ------------------------------------ |
+| `ReportID`   | int, PK  | 檢舉紀錄主鍵                         |
+| `ReportType` | nvarchar | 檢舉類型（例：不實資訊、辱罵、廣告） |
+| `CommentID`  | int, FK  | 被檢舉評論                           |
+| `MemberID`   | int, FK  | 檢舉者                               |
+|  ReportDate  | datetime |檢舉時間（預設 GETDATE()）            |
+
+3.4 CommentLikes（評論按讚表）
+
+| 欄位名稱        | 類型     | 說明                         |
+| --------------- | -------- | ---------------------------- |
+| `CommentLikeID` | int, PK  | 按讚紀錄主鍵                 |
+| `CommentID`     | int, FK  | 所屬評論                     |
+| `MemberID`      | int, FK  | 按讚者                       |
+| `LikedDate`     | datetime | 按讚時間（預設為 GETDATE()） |
+
+3.5 CommentSaves（評論收藏表）
+| 欄位名稱    | 類型     | 說明                       |
+| ----------- | -------- | -------------------------- |
+| `SaveID`    | int, PK  | 收藏紀錄主鍵               |
+| `CommentID` | int, FK  | 被收藏的評論               |
+| `MemberID`  | int, FK  | 收藏者                     |
+| `SavedDate` | datetime | 收藏時間（預設 GETDATE()） |
+
+
+3.7 CommentMentions（評論標註表）
+| 欄位名稱            | 類型    | 說明            |
+| ------------------- | ------- | --------------- |
+| `MentionID`         | int, PK | 標註紀錄主鍵    |
+| `CommentID`         | int, FK | 所屬評論        |
+| `MentionedMemberID` | int, FK | 被標註的會員 ID |
+
+3.8 Notifications（通知表）
+| 欄位名稱          | 類型     | 說明                                         |
+| ----------------- | -------- | -------------------------------------------- |
+| `NotificationID`  | int, PK  | 通知紀錄主鍵                                 |
+| `MemberID`        | int, FK  | 接收通知的會員                               |
+| `SenderID`        | int, FK  | 觸發通知的會員                               |
+| `Type`            | nvarchar | 通知類型（mention / like / reply / share）   |
+| `TargetCommentID` | int, FK  | 通知相關的評論 ID                            |
+| `Message`         | nvarchar | 通知內容簡述                                 |
+| `IsRead`          | bit      | 是否已讀（預設 0）                           |
+| `CreatedAt`       | datetime | 建立時間（預設 GETDATE()）                   |
+
+
+
+---
+
+✨ 四、模組特色與應用建議
+
+功能亮點：
+
+1. 多星等打分：讓評論細節更具參考性（環境/食物/服務）
+2. 圖片多張支援：吸引用戶關注，提升參與率
+3. 檢舉機制：增進內容健康，利於管理端維護社群品質
+4. 按讚數量：建立社群互動元素（結合 CommentLikes + 快取 Good）
+5. 子評論設計：支援留言討論或餐廳回覆
+6. 上下架與下架原因：符合審核政策與稽核需求
+
+---
+
+🔗 五、資料表之間關聯圖
+
+Comment
+├── RestaurantID         → 餐廳資料
+├── MemberID             → 會員
+├── CommentPhotoID       → RestaurantPhotos（主圖）
+├── ParentCommentID      → Comment（遞迴留言）
+├── PointLogID           → 點數模組
+├── 被 Report 檢舉        ← Report → CommentID
+├── 被按讚                ← CommentLikes → CommentID
+├── 被收藏                ← CommentSaves → CommentID
+├── 被標註                ← CommentMentions → CommentID
+└── 發送通知來源          ← Notifications → TargetCommentID
+
+RestaurantPhotos
+└── CommentID            → Comment（評論圖片所屬）
+
+Report
+├── CommentID            → Comment（被檢舉評論）
+└── MemberID             → 會員（檢舉人）
+
+CommentLikes
+├── CommentID            → Comment（被按讚的評論）
+└── MemberID             → 會員（按讚者）
+
+CommentSaves
+├── CommentID            → Comment（被收藏的評論）
+└── MemberID             → 會員（收藏者）
+
+CommentMentions
+├── CommentID            → Comment（標註發生在此評論）
+└── MentionedMemberID    → 會員（被標註者）
+
+Notifications
+├── MemberID             → 會員（接收通知）
+├── SenderID             → 會員（觸發通知者）
+└── TargetCommentID      → Comment（通知關聯評論）
+
+
+---
+
+📌 六、擴充建議
+
+* 支援踩（Dislike）可類似按讚表另建 CommentDislikes
+* 建立違規標籤欄位於 Comment，以輔助檢舉判別分類
+* 支援管理後台審核流程，如建立審核狀態欄位 / 審核紀錄表
+* 可搭配通知系統，通知被回覆 / 被檢舉 / 被按讚者
+
+
+📘 範例情境：使用者 A 發表一則餐廳評論
+🎬 Step 1：A 發表評論（主留言）
+動作                         	       寫入資料表
+A 對餐廳發表一則主留言	               Comment（ParentCommentID = NULL, IsShared = 0, SourceCommentID = NULL）
+上傳三張圖片（其中一張為主圖）	       RestaurantPhotos（三筆，每筆對應該 CommentID）
+系統獎勵 10 點評論積分	               PointLog（並連結到 Comment.PointLogID）
+
+💬 Step 2：B 留言回覆這則評論（子留言）
+動作	                               寫入資料表
+B 回覆 A 的評論	                       Comment（ParentCommentID = A 的 CommentID）
+A 收到通知「有人回覆你」	       Notifications（MemberID = A, SenderID = B, Type = reply, TargetCommentID = B 的留言）
+
+❤️ Step 3：C 看見 A 的留言後按讚、收藏
+動作	                               寫入資料表
+C 對 A 的評論按讚	               CommentLikes（CommentID = A 的留言, MemberID = C）
+Comment.Good 欄位 +1	               實作上可用快取方式更新
+A 收到通知「有人按讚你的評論」	       Notifications（MemberID = A, SenderID = C, Type = like）
+C 將 A 的評論儲存收藏	               CommentSaves（CommentID = A 的留言, MemberID = C）
+
+🏷️ Step 4：E 在留言中 @標註朋友 F
+動作	                               寫入資料表
+E 發表一則評論並在內容中 @F	       Comment（正常新增）
+同時 CommentMentions 紀錄這筆標註      CommentMentions（CommentID = E 的留言, MentionedMemberID = F）
+F 收到通知「你被標註在一則留言中」     Notifications（MemberID = F, SenderID = E, Type = mention）
+
+⚠️ Step 5：G 檢舉 A 的留言
+動作	                               寫入資料表
+G 點擊檢舉 A 的留言「不實資訊」	       Report（CommentID = A 的留言, MemberID = G, ReportType = 不實資訊）
+管理員可依此進行審核與下架處理	       修改 Comment.State = 0, 並寫入 StateReason = "不實資訊"
+
+
+

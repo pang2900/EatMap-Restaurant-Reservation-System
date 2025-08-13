@@ -1,0 +1,105 @@
+/* 筷子游標全局樣式 */
+
+/* 當筷子游標啟用時隱藏系統游標 */
+.chopsticks-cursor-active,
+.chopsticks-cursor-active * {
+  cursor: none !important;
+}
+
+/* 特殊情況下仍顯示系統游標 */
+.chopsticks-cursor-active input,
+.chopsticks-cursor-active textarea,
+.chopsticks-cursor-active [contenteditable] {
+  cursor: text !important;
+}
+
+.chopsticks-cursor-active input:focus,
+.chopsticks-cursor-active textarea:focus,
+.chopsticks-cursor-active [contenteditable]:focus {
+  cursor: text !important;
+}
+
+/* 選擇文字時顯示文字游標 */
+.chopsticks-cursor-active *::selection {
+  cursor: text !important;
+}
+
+/* 調整大小時顯示調整游標 */
+.chopsticks-cursor-active [resize] {
+  cursor: nw-resize !important;
+}
+
+/* 滾動條區域保持預設游標 */
+.chopsticks-cursor-active ::-webkit-scrollbar {
+  cursor: default !important;
+}
+
+.chopsticks-cursor-active ::-webkit-scrollbar-thumb {
+  cursor: pointer !important;
+}
+
+/* 移動設備上不顯示筷子游標 */
+@media (max-width: 768px) {
+  .chopsticks-cursor-active,
+  .chopsticks-cursor-active * {
+    cursor: auto !important;
+  }
+}
+
+/* 減少動畫偏好時的處理 */
+@media (prefers-reduced-motion: reduce) {
+  .chopsticks-cursor-active,
+  .chopsticks-cursor-active * {
+    cursor: auto !important;
+  }
+}
+
+/* 確保在筷子游標關閉時恢復正常游標 */
+body:not(.chopsticks-cursor-active),
+html:not(.chopsticks-cursor-active) {
+  cursor: auto !important;
+}
+
+body:not(.chopsticks-cursor-active) *,
+html:not(.chopsticks-cursor-active) * {
+  cursor: inherit !important;
+}
+
+/* 常見元素的游標樣式恢復 */
+body:not(.chopsticks-cursor-active) a,
+body:not(.chopsticks-cursor-active) button,
+body:not(.chopsticks-cursor-active) [role="button"],
+body:not(.chopsticks-cursor-active) .btn,
+body:not(.chopsticks-cursor-active) .clickable {
+  cursor: pointer !important;
+}
+
+body:not(.chopsticks-cursor-active) input,
+body:not(.chopsticks-cursor-active) textarea,
+body:not(.chopsticks-cursor-active) [contenteditable] {
+  cursor: text !important;
+}
+
+body:not(.chopsticks-cursor-active) select {
+  cursor: pointer !important;
+}
+
+body:not(.chopsticks-cursor-active) [disabled] {
+  cursor: not-allowed !important;
+}
+
+body:not(.chopsticks-cursor-active) .resize {
+  cursor: nw-resize !important;
+}
+
+body:not(.chopsticks-cursor-active) .move {
+  cursor: move !important;
+}
+
+body:not(.chopsticks-cursor-active) .wait {
+  cursor: wait !important;
+}
+
+body:not(.chopsticks-cursor-active) .help {
+  cursor: help !important;
+}

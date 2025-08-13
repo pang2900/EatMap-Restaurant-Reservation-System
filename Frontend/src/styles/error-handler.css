@@ -1,0 +1,89 @@
+/* 錯誤處理相關樣式 */
+
+/* 重試按鈕樣式 */
+.error-notification-with-retry .retry-btn {
+  background: #409eff;
+  color: white;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  margin-top: 8px;
+  transition: background-color 0.3s;
+}
+
+.error-notification-with-retry .retry-btn:hover {
+  background: #337ecc;
+}
+
+.error-notification-with-retry .retry-btn:active {
+  background: #2b6cb0;
+}
+
+/* 錯誤通知樣式優化 */
+.el-notification.error-notification-with-retry {
+  min-width: 300px;
+}
+
+.el-notification.error-notification-with-retry .el-notification__content {
+  line-height: 1.4;
+}
+
+/* 載入錯誤狀態樣式 */
+.loading-error-state {
+  text-align: center;
+  padding: 20px;
+  color: #909399;
+}
+
+.loading-error-state .error-icon {
+  font-size: 48px;
+  color: #f56c6c;
+  margin-bottom: 16px;
+}
+
+.loading-error-state .error-message {
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.loading-error-state .retry-button {
+  background: #409eff;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.loading-error-state .retry-button:hover {
+  background: #337ecc;
+}
+
+/* 表單驗證錯誤樣式 */
+.form-validation-error {
+  border-color: #f56c6c !important;
+}
+
+.form-validation-error:focus {
+  border-color: #f56c6c !important;
+  box-shadow: 0 0 0 2px rgba(245, 108, 108, 0.2) !important;
+}
+
+/* 響應式設計 */
+@media (max-width: 768px) {
+  .error-notification-with-retry {
+    min-width: 280px;
+    margin: 0 10px;
+  }
+  
+  .loading-error-state {
+    padding: 15px;
+  }
+  
+  .loading-error-state .error-icon {
+    font-size: 36px;
+  }
+}

@@ -1,0 +1,698 @@
+// ===========================================
+// Dashboard 主樣式檔案
+// ===========================================
+
+// 引入依賴
+@use './dashboard-tokens' as tokens;
+@use './variables' as vars;
+@use './mixins' as mixins;
+
+// ===========================================
+// Dashboard 容器樣式
+// ===========================================
+
+.dashboard-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: tokens.$dashboard-desktop-padding;
+  background-color: tokens.$dashboard-bg;
+  min-height: 100vh;
+
+  @include mixins.media-down(lg) {
+    padding: tokens.$dashboard-tablet-padding;
+  }
+
+  @include mixins.media-down(md) {
+    padding: tokens.$dashboard-mobile-padding;
+  }
+}
+
+.dashboard-header {
+  margin-bottom: tokens.$dashboard-section-gap;
+  
+  .dashboard-title {
+    font-size: tokens.$dashboard-title-size;
+    font-weight: tokens.$dashboard-title-weight;
+    color: tokens.$dashboard-text-primary;
+    margin: 0 0 vars.$spacing-sm 0;
+  }
+  
+  .dashboard-subtitle {
+    font-size: tokens.$dashboard-subtitle-size;
+    color: tokens.$dashboard-text-secondary;
+    margin: 0;
+  }
+}
+
+// ===========================================
+// Dashboard 網格系統
+// ===========================================
+
+.dashboard-grid {
+  display: grid;
+  gap: tokens.$dashboard-section-gap;
+  
+  // Desktop: 多欄佈局
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  
+  // 設置響應式網格變數
+  --tablet-columns: 2;
+  --mobile-columns: 1;
+  
+  @include mixins.media-down(lg) {
+    // Tablet: 2 欄佈局
+    grid-template-columns: repeat(var(--tablet-columns, 2), 1fr);
+    gap: tokens.$dashboard-tablet-padding;
+  }
+  
+  @include mixins.media-down(md) {
+    // Mobile: 單欄佈局
+    grid-template-columns: repeat(var(--mobile-columns, 1), 1fr);
+    gap: tokens.$dashboard-grid-gutter-mobile;
+  }
+}
+
+.dashboard-section {
+  display: flex;
+  flex-direction: column;
+  gap: tokens.$dashboard-card-gap;
+  
+  .section-title {
+    font-size: tokens.$dashboard-title-size;
+    font-weight: tokens.$dashboard-title-weight;
+    color: tokens.$dashboard-text-primary;
+    margin: 0 0 vars.$spacing-sm 0;
+  }
+}
+
+// ===========================================
+// Dashboard 卡片基礎樣式
+// ===========================================
+
+.dashboard-card {
+  background: tokens.$dashboard-card-bg;
+  border: 1px solid tokens.$dashboard-border-light;
+  border-radius: tokens.$dashboard-border-radius-xl;
+  padding: tokens.$dashboard-card-padding;
+  box-shadow: tokens.$dashboard-shadow-light;
+  transition: tokens.$dashboard-transition;
+  position: relative;
+  z-index: tokens.$dashboard-z-card;
+
+  &.hoverable {
+    cursor: pointer;
+    
+    &:hover {
+      box-shadow: tokens.$dashboard-shadow-hover;
+      transform: tokens.$dashboard-hover-transform;
+      border-color: tokens.$dashboard-border-base;
+    }
+
+    &:active {
+      transform: tokens.$dashboard-active-transform;
+    }
+  }
+
+  &.loading {
+    pointer-events: none;
+    
+    .card-content {
+      opacity: 0.6;
+    }
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: tokens.$dashboard-content-padding;
+    
+    .card-title {
+      font-size: tokens.$dashboard-title-size;
+      font-weight: tokens.$dashboard-title-weight;
+      color: tokens.$dashboard-text-primary;
+      margin: 0;
+    }
+    
+    .card-subtitle {
+      font-size: tokens.$dashboard-subtitle-size;
+      color: tokens.$dashboard-text-secondary;
+      margin: vars.$spacing-xs 0 0 0;
+    }
+    
+    .card-actions {
+      display: flex;
+      gap: vars.$spacing-sm;
+      flex-shrink: 0;
+    }
+  }
+
+  .card-content {
+    flex: 1;
+  }
+
+  .card-footer {
+    margin-top: tokens.$dashboard-content-padding;
+    padding-top: tokens.$dashboard-content-padding;
+    border-top: 1px solid tokens.$dashboard-border-light;
+  }
+
+  // 不同尺寸的卡片
+  &.card-sm {
+    padding: tokens.$dashboard-content-padding;
+  }
+
+  &.card-lg {
+    padding: tokens.$dashboard-section-gap;
+  }
+
+  // 不同陰影層級
+  &.shadow-light {
+    box-shadow: tokens.$dashboard-shadow-light;
+  }
+
+  &.shadow-base {
+    box-shadow: tokens.$dashboard-shadow-base;
+  }
+
+  &.shadow-dark {
+    box-shadow: tokens.$dashboard-shadow-dark;
+  }
+}
+
+// ===========================================
+// 統計卡片樣式
+// ===========================================
+
+.stat-card {
+  @extend .dashboard-card;
+  
+  .stat-content {
+    display: flex;
+    align-items: center;
+    gap: tokens.$dashboard-stat-gap;
+  }
+  
+  .stat-icon {
+    width: tokens.$dashboard-stat-icon-size;
+    height: tokens.$dashboard-stat-icon-size;
+    border-radius: tokens.$dashboard-stat-icon-radius;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 24px;
+    color: white;
+    
+    &.primary { background-color: tokens.$dashboard-primary; }
+    &.success { background-color: tokens.$dashboard-success; }
+    &.warning { background-color: tokens.$dashboard-warning; }
+    &.danger { background-color: tokens.$dashboard-danger; }
+    &.info { background-color: tokens.$dashboard-info; }
+  }
+  
+  .stat-info {
+    flex: 1;
+    min-width: 0;
+    
+    .stat-value {
+      font-size: tokens.$dashboard-stat-value-size;
+      font-weight: tokens.$dashboard-stat-value-weight;
+      color: tokens.$dashboard-text-primary;
+      margin: 0 0 vars.$spacing-xs 0;
+      line-height: 1.2;
+    }
+    
+    .stat-label {
+      font-size: tokens.$dashboard-stat-label-size;
+      font-weight: tokens.$dashboard-stat-label-weight;
+      color: tokens.$dashboard-text-secondary;
+      margin: 0;
+    }
+    
+    .stat-change {
+      font-size: tokens.$dashboard-stat-change-size;
+      margin-top: vars.$spacing-xs;
+      display: flex;
+      align-items: center;
+      gap: vars.$spacing-xs;
+      
+      &.increase {
+        color: tokens.$dashboard-success;
+      }
+      
+      &.decrease {
+        color: tokens.$dashboard-danger;
+      }
+      
+      .change-icon {
+        font-size: 10px;
+      }
+    }
+  }
+  
+  @include mixins.media-down(sm) {
+    .stat-content {
+      flex-direction: column;
+      text-align: center;
+      gap: tokens.$dashboard-content-padding;
+    }
+    
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      font-size: 20px;
+    }
+    
+    .stat-info .stat-value {
+      font-size: 24px;
+    }
+  }
+}
+
+// ===========================================
+// 快速操作樣式
+// ===========================================
+
+.quick-actions {
+  @extend .dashboard-card;
+  
+  .actions-grid {
+    display: grid;
+    gap: tokens.$dashboard-card-gap;
+    
+    &.grid-layout {
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      
+      @include mixins.media-down(sm) {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    &.list-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  .action-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: vars.$spacing-sm;
+    height: tokens.$dashboard-action-button-height;
+    padding: tokens.$dashboard-content-padding;
+    border: 1px solid tokens.$dashboard-border-light;
+    border-radius: tokens.$dashboard-action-button-radius;
+    background: tokens.$dashboard-card-bg;
+    color: tokens.$dashboard-text-primary;
+    text-decoration: none;
+    transition: tokens.$dashboard-transition;
+    cursor: pointer;
+    
+    &:hover {
+      border-color: tokens.$dashboard-primary;
+      background-color: rgba(tokens.$dashboard-primary, 0.05);
+      transform: tokens.$dashboard-hover-transform;
+    }
+    
+    &:active {
+      transform: tokens.$dashboard-active-transform;
+    }
+    
+    .action-icon {
+      font-size: tokens.$dashboard-action-icon-size;
+      color: tokens.$dashboard-primary;
+    }
+    
+    .action-text {
+      font-size: tokens.$dashboard-action-size;
+      font-weight: tokens.$dashboard-title-weight;
+      text-align: center;
+    }
+    
+    &.list-layout {
+      flex-direction: row;
+      justify-content: flex-start;
+      text-align: left;
+      height: auto;
+      padding: tokens.$dashboard-content-padding tokens.$dashboard-card-padding;
+    }
+  }
+}
+
+// ===========================================
+// 空狀態樣式
+// ===========================================
+
+.empty-state {
+  @extend .dashboard-card;
+  text-align: center;
+  padding: tokens.$dashboard-section-gap;
+  
+  .empty-icon {
+    font-size: tokens.$dashboard-empty-icon-size;
+    color: tokens.$dashboard-text-muted;
+    margin-bottom: tokens.$dashboard-content-padding;
+  }
+  
+  .empty-title {
+    font-size: tokens.$dashboard-empty-title-size;
+    font-weight: tokens.$dashboard-title-weight;
+    color: tokens.$dashboard-text-primary;
+    margin: 0 0 vars.$spacing-sm 0;
+  }
+  
+  .empty-description {
+    font-size: tokens.$dashboard-empty-desc-size;
+    color: tokens.$dashboard-text-secondary;
+    margin: 0 0 tokens.$dashboard-content-padding 0;
+    line-height: vars.$line-height-base;
+  }
+  
+  .empty-action {
+    @include mixins.button-style(tokens.$dashboard-primary);
+    margin-top: tokens.$dashboard-content-padding;
+  }
+}
+
+// ===========================================
+// 載入狀態樣式
+// ===========================================
+
+.dashboard-loading {
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.8);
+    z-index: 10;
+    border-radius: inherit;
+  }
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: tokens.$dashboard-loading-spinner-size;
+    height: tokens.$dashboard-loading-spinner-size;
+    margin: calc(-1 * tokens.$dashboard-loading-spinner-size / 2) 0 0 calc(-1 * tokens.$dashboard-loading-spinner-size / 2);
+    border: 3px solid tokens.$dashboard-border-light;
+    border-top-color: tokens.$dashboard-primary;
+    border-radius: 50%;
+    animation: dashboard-spin 1s linear infinite;
+    z-index: 11;
+  }
+}
+
+@keyframes dashboard-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// 骨架屏樣式
+.dashboard-skeleton {
+  background: linear-gradient(90deg, tokens.$dashboard-skeleton-bg 25%, tokens.$dashboard-skeleton-shimmer 50%, tokens.$dashboard-skeleton-bg 75%);
+  background-size: 200% 100%;
+  animation: dashboard-shimmer 1.5s infinite;
+  border-radius: vars.$border-radius-base;
+  
+  &.skeleton-text {
+    height: 1em;
+    margin-bottom: vars.$spacing-xs;
+    
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+  
+  &.skeleton-title {
+    height: 1.5em;
+    width: 60%;
+    margin-bottom: vars.$spacing-sm;
+  }
+  
+  &.skeleton-stat {
+    height: 2em;
+    width: 80%;
+    margin-bottom: vars.$spacing-xs;
+  }
+  
+  &.skeleton-icon {
+    width: tokens.$dashboard-stat-icon-size;
+    height: tokens.$dashboard-stat-icon-size;
+    border-radius: tokens.$dashboard-stat-icon-radius;
+  }
+}
+
+@keyframes dashboard-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+// ===========================================
+// 錯誤狀態樣式
+// ===========================================
+
+.dashboard-error {
+  @extend .dashboard-card;
+  background-color: tokens.$dashboard-error-bg;
+  border-color: tokens.$dashboard-error-border;
+  text-align: center;
+  
+  .error-icon {
+    font-size: tokens.$dashboard-empty-icon-size;
+    color: tokens.$dashboard-error-text;
+    margin-bottom: tokens.$dashboard-content-padding;
+  }
+  
+  .error-title {
+    font-size: tokens.$dashboard-empty-title-size;
+    font-weight: tokens.$dashboard-title-weight;
+    color: tokens.$dashboard-error-text;
+    margin: 0 0 vars.$spacing-sm 0;
+  }
+  
+  .error-message {
+    font-size: tokens.$dashboard-empty-desc-size;
+    color: tokens.$dashboard-text-secondary;
+    margin: 0 0 tokens.$dashboard-content-padding 0;
+  }
+  
+  .error-retry {
+    @include mixins.button-style(tokens.$dashboard-error-text);
+  }
+}
+
+// ===========================================
+// 主題變體
+// ===========================================
+
+.dashboard-container {
+  // 使用 CSS 自定義屬性實現主題切換
+  transition: var(--dashboard-theme-transition);
+  
+  // 會員主題
+  &.member-theme {
+    --dashboard-theme-primary: #{tokens.$dashboard-member-primary};
+    --dashboard-theme-secondary: #{tokens.$dashboard-member-secondary};
+    --dashboard-theme-accent: #{tokens.$dashboard-member-accent};
+    --dashboard-theme-light: #{tokens.$dashboard-member-light};
+    --dashboard-theme-gradient: #{tokens.$dashboard-member-gradient};
+    
+    .dashboard-card {
+      transition: var(--dashboard-theme-transition);
+      
+      &.hoverable:hover {
+        border-color: var(--dashboard-theme-primary);
+        box-shadow: 0 4px 16px rgba(64, 158, 255, 0.15);
+        transform: tokens.$dashboard-hover-transform;
+      }
+    }
+    
+    .stat-card {
+      .stat-icon.primary {
+        background: var(--dashboard-theme-gradient);
+        transition: var(--dashboard-theme-transition);
+      }
+      
+      .stat-value {
+        color: var(--dashboard-theme-primary);
+      }
+    }
+    
+    .action-button {
+      transition: var(--dashboard-theme-transition);
+      
+      &:hover {
+        border-color: var(--dashboard-theme-primary);
+        background-color: var(--dashboard-theme-light);
+        transform: tokens.$dashboard-hover-transform;
+      }
+      
+      .action-icon {
+        color: var(--dashboard-theme-primary);
+        transition: var(--dashboard-theme-transition);
+      }
+    }
+    
+    .empty-state .empty-action {
+      background: var(--dashboard-theme-gradient);
+      border: none;
+      color: white;
+      
+      &:hover {
+        opacity: 0.9;
+        transform: tokens.$dashboard-hover-transform;
+      }
+    }
+  }
+  
+  // 管理員主題
+  &.admin-theme {
+    --dashboard-theme-primary: #{tokens.$dashboard-admin-primary};
+    --dashboard-theme-secondary: #{tokens.$dashboard-admin-secondary};
+    --dashboard-theme-accent: #{tokens.$dashboard-admin-accent};
+    --dashboard-theme-light: #{tokens.$dashboard-admin-light};
+    --dashboard-theme-gradient: #{tokens.$dashboard-admin-gradient};
+    
+    .dashboard-card {
+      transition: var(--dashboard-theme-transition);
+      
+      &.hoverable:hover {
+        border-color: var(--dashboard-theme-primary);
+        box-shadow: 0 4px 16px rgba(44, 62, 80, 0.15);
+        transform: tokens.$dashboard-hover-transform;
+      }
+    }
+    
+    .stat-card {
+      .stat-icon.primary {
+        background: var(--dashboard-theme-gradient);
+        transition: var(--dashboard-theme-transition);
+      }
+      
+      .stat-value {
+        color: var(--dashboard-theme-primary);
+      }
+    }
+    
+    .action-button {
+      transition: var(--dashboard-theme-transition);
+      
+      &:hover {
+        border-color: var(--dashboard-theme-primary);
+        background-color: var(--dashboard-theme-light);
+        transform: tokens.$dashboard-hover-transform;
+      }
+      
+      .action-icon {
+        color: var(--dashboard-theme-primary);
+        transition: var(--dashboard-theme-transition);
+      }
+    }
+    
+    .empty-state .empty-action {
+      background: var(--dashboard-theme-gradient);
+      border: none;
+      color: white;
+      
+      &:hover {
+        opacity: 0.9;
+        transform: tokens.$dashboard-hover-transform;
+      }
+    }
+  }
+  
+  // 主題切換動畫
+  &.theme-transitioning {
+    * {
+      transition: var(--dashboard-theme-transition) !important;
+    }
+  }
+}
+
+// ===========================================
+// 響應式調整
+// ===========================================
+
+@include mixins.media-down(md) {
+  .dashboard-container {
+    .dashboard-header .dashboard-title {
+      font-size: vars.$font-size-lg;
+    }
+    
+    .dashboard-card {
+      padding: tokens.$dashboard-content-padding;
+      
+      .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: vars.$spacing-sm;
+        
+        .card-actions {
+          width: 100%;
+          justify-content: flex-end;
+        }
+      }
+    }
+    
+    .quick-actions .actions-grid.grid-layout {
+      grid-template-columns: 1fr;
+    }
+    
+    .quick-actions .action-button {
+      flex-direction: row;
+      justify-content: flex-start;
+      height: auto;
+      padding: tokens.$dashboard-content-padding;
+    }
+  }
+}
+
+// ===========================================
+// 工具類別
+// ===========================================
+
+.dashboard-fade-in {
+  @include mixins.fade-in();
+}
+
+.dashboard-slide-up {
+  @include mixins.slide-up();
+}
+
+.dashboard-text-center {
+  text-align: center;
+}
+
+.dashboard-text-left {
+  text-align: left;
+}
+
+.dashboard-text-right {
+  text-align: right;
+}
+
+.dashboard-mb-0 { margin-bottom: 0 !important; }
+.dashboard-mb-1 { margin-bottom: vars.$spacing-xs !important; }
+.dashboard-mb-2 { margin-bottom: vars.$spacing-sm !important; }
+.dashboard-mb-3 { margin-bottom: vars.$spacing-md !important; }
+.dashboard-mb-4 { margin-bottom: vars.$spacing-lg !important; }
+
+.dashboard-mt-0 { margin-top: 0 !important; }
+.dashboard-mt-1 { margin-top: vars.$spacing-xs !important; }
+.dashboard-mt-2 { margin-top: vars.$spacing-sm !important; }
+.dashboard-mt-3 { margin-top: vars.$spacing-md !important; }
+.dashboard-mt-4 { margin-top: vars.$spacing-lg !important; }

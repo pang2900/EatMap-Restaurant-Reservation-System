@@ -1,0 +1,165 @@
+// ===========================================
+// Element Plus 主題配置
+// ===========================================
+
+@use './variables' as vars;
+
+// Element Plus CSS 變數覆蓋
+:root {
+  // 主色調
+  --el-color-primary: #{vars.$primary-color};
+  --el-color-success: #{vars.$success-color};
+  --el-color-warning: #{vars.$warning-color};
+  --el-color-danger: #{vars.$danger-color};
+  --el-color-info: #{vars.$info-color};
+
+  // 文字色彩
+  --el-text-color-primary: #{vars.$text-primary};
+  --el-text-color-regular: #{vars.$text-regular};
+  --el-text-color-secondary: #{vars.$text-secondary};
+  --el-text-color-placeholder: #{vars.$text-placeholder};
+
+  // 背景色彩
+  --el-bg-color: #{vars.$bg-white};
+  --el-bg-color-page: #{vars.$bg-light};
+  --el-bg-color-overlay: #{vars.$bg-white};
+
+  // 邊框色彩
+  --el-border-color: #{vars.$border-base};
+  --el-border-color-light: #{vars.$border-light};
+  --el-border-color-lighter: #{vars.$border-light};
+  --el-border-color-extra-light: #{vars.$border-light};
+  --el-border-color-dark: #{vars.$border-dark};
+  --el-border-color-darker: #{vars.$border-dark};
+
+  // 字體
+  --el-font-family: #{vars.$font-family-base};
+  --el-font-size-base: #{vars.$font-size-base};
+  --el-font-size-small: #{vars.$font-size-sm};
+  --el-font-size-large: #{vars.$font-size-lg};
+  --el-font-size-extra-large: #{vars.$font-size-xl};
+
+  // 圓角
+  --el-border-radius-base: #{vars.$border-radius-base};
+  --el-border-radius-small: #{vars.$border-radius-sm};
+  --el-border-radius-round: #{vars.$border-radius-round};
+
+  // 陰影
+  --el-box-shadow: #{vars.$shadow-base};
+  --el-box-shadow-light: #{vars.$shadow-light};
+  --el-box-shadow-dark: #{vars.$shadow-dark};
+
+  // 間距
+  --el-component-size: #{vars.$spacing-xl};
+  --el-component-size-large: #{vars.$spacing-xxl};
+  --el-component-size-small: #{vars.$spacing-lg};
+
+  // 會員專用主題變數
+  --member-primary: #{vars.$member-primary};
+  --member-secondary: #{vars.$member-secondary};
+  --member-accent: #{vars.$member-accent};
+  --member-background: #{vars.$member-background};
+}
+
+// 會員頁面專用主題類
+.member-theme {
+  // 卡片樣式
+  .el-card {
+    border: 1px solid var(--member-secondary);
+    box-shadow: vars.$shadow-light;
+    transition: vars.$transition-base;
+
+    &:hover {
+      box-shadow: vars.$shadow-base;
+      transform: translateY(-2px);
+    }
+
+    .el-card__header {
+      background: linear-gradient(90deg, var(--member-secondary) 0%, rgba(224, 234, 252, 0.5) 100%);
+      border-bottom: 1px solid var(--member-secondary);
+      padding: vars.$spacing-lg;
+    }
+
+    .el-card__body {
+      padding: vars.$spacing-lg;
+    }
+  }
+
+  // 按鈕樣式
+  .el-button--primary {
+    background: var(--member-primary);
+    border-color: var(--member-primary);
+
+    &:hover {
+      background: var(--member-accent);
+      border-color: var(--member-accent);
+    }
+  }
+
+  // 表單樣式
+  .el-form-item__label {
+    color: var(--el-text-color-primary);
+    font-weight: vars.$font-weight-medium;
+  }
+
+  .el-input__wrapper {
+    border-radius: vars.$border-radius-lg;
+    transition: vars.$transition-base;
+
+    &:hover {
+      box-shadow: vars.$shadow-light;
+    }
+  }
+
+  // 菜單樣式
+  .el-menu {
+    border-right: 1px solid var(--member-secondary);
+
+    .el-menu-item {
+      &:hover {
+        background-color: var(--member-secondary);
+      }
+
+      &.is-active {
+        background: linear-gradient(90deg, var(--member-primary) 0%, var(--member-accent) 100%);
+        color: white;
+
+        &::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 0;
+          bottom: 0;
+          width: 3px;
+          background: var(--member-accent);
+        }
+      }
+    }
+  }
+
+  // 標籤樣式
+  .el-tag {
+    border-radius: vars.$border-radius-lg;
+    font-weight: vars.$font-weight-medium;
+  }
+
+  // 頭像樣式
+  .el-avatar {
+    border: 2px solid var(--member-secondary);
+    box-shadow: vars.$shadow-light;
+  }
+}
+
+// 響應式調整
+@media (max-width: 768px) {
+  .member-theme {
+    .el-card {
+      margin: vars.$spacing-sm;
+      
+      .el-card__header,
+      .el-card__body {
+        padding: vars.$spacing-md;
+      }
+    }
+  }
+}

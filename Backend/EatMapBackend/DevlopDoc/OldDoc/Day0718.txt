@@ -1,0 +1,45 @@
+我剛剛完成了前端時間槽API服務的建立，以下是我檢查和測試的內容：
+
+🔍 檢查項目：
+檔案結構檢查
+
+確認前端 src/api/ 目錄存在
+檢查現有的 API 服務檔案模式（api.js, reservation.js）
+了解錯誤處理工具的使用方式
+後端 API 端點分析
+
+檢查 MemberReservationController.cs 中的時間槽 API 實作
+確認 API 路徑：/api/member/reservations/timeslots/{restaurantId}
+分析 TimeSlotDto.cs 的資料結構
+回應格式驗證
+
+確認後端回傳的標準化格式：{ success, data, message, metadata }
+檢查時間槽物件的必要屬性（startTime, endTime, availableSeats 等）
+🧪 實作測試：
+輸入驗證測試
+
+餐廳ID格式驗證（必須是正整數）
+日期格式驗證（防止無效日期）
+過去日期檢查（不允許查詢過去日期）
+API調用邏輯
+
+日期格式化為後端需要的 yyyy-MM-dd 格式
+正確的 API 端點路徑組合
+查詢參數正確傳遞
+錯誤處理機制
+
+網路錯誤重試邏輯（指數退避算法）
+不同 HTTP 狀態碼的錯誤處理
+使用者友善的錯誤訊息
+資料處理功能
+
+時間槽按開始時間排序
+回應資料格式驗證
+額外的座位可用性檢查功能
+📝 建立的功能：
+✅ fetchAvailableTimeSlots() - 主要 API 調用方法
+✅ checkSeatAvailability() - 座位可用性檢查
+✅ getAlternativeTimeSlots() - 替代時間建議
+✅ 完整的錯誤處理和重試機制
+✅ 輸入驗證和資料格式化工具
+所有子任務都已完成，API 服務已準備好供前端元件使用！

@@ -1,0 +1,56 @@
+# 環境變數檔案
+.env
+.env.local
+.env.production
+.env.development
+
+# 但保留範例檔案
+!*/env.example
+
+# 開發配置檔案
+**/Properties/launchSettings.json
+
+# 但保留範例檔案
+!**/Properties/launchSettings.example.json
+
+# 依賴套件
+node_modules/
+**/bin/
+**/obj/
+**/Debug/
+**/Release/
+
+# 建置輸出
+**/dist/
+**/build/
+**/out/
+
+# 開發工具
+.vscode/
+.vs/
+.history/
+*.suo
+*.user
+*.userosscache
+
+# 作業系統
+.DS_Store
+Thumbs.db
+*.tmp
+*.temp
+
+# 日誌檔案
+*.log
+logs/
+
+# 快取
+.cache/
+.parcel-cache/
+
+# 測試覆蓋率
+coverage/
+
+# 其他
+*.swp
+*.swo
+*~ 

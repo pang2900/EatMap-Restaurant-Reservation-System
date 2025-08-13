@@ -1,0 +1,262 @@
+// ===========================================
+// SCSS Mixins 和響應式斷點
+// ===========================================
+
+@use './variables' as vars;
+@use 'sass:map';
+@use 'sass:color';
+
+// 響應式斷點
+$breakpoints: (
+  xs: 0,
+  sm: 576px,
+  md: 768px,
+  lg: 992px,
+  xl: 1200px,
+  xxl: 1400px
+);
+
+// 響應式 mixins
+@mixin media-up($breakpoint) {
+  @if map.has-key($breakpoints, $breakpoint) {
+    $value: map.get($breakpoints, $breakpoint);
+    @if $value > 0 {
+      @media (min-width: $value) {
+        @content;
+      }
+    } @else {
+      @content;
+    }
+  }
+}
+
+@mixin media-down($breakpoint) {
+  @if map.has-key($breakpoints, $breakpoint) {
+    $value: map.get($breakpoints, $breakpoint);
+    @if $value > 0 {
+      @media (max-width: ($value - 1px)) {
+        @content;
+      }
+    }
+  }
+}
+
+@mixin media-between($lower, $upper) {
+  @if map.has-key($breakpoints, $lower) and map.has-key($breakpoints, $upper) {
+    $lower-value: map.get($breakpoints, $lower);
+    $upper-value: map.get($breakpoints, $upper);
+    
+    @media (min-width: $lower-value) and (max-width: ($upper-value - 1px)) {
+      @content;
+    }
+  }
+}
+
+@mixin media-only($breakpoint) {
+  @if $breakpoint == xs {
+    @include media-down(sm) {
+      @content;
+    }
+  } @else if $breakpoint == sm {
+    @include media-between(sm, md) {
+      @content;
+    }
+  } @else if $breakpoint == md {
+    @include media-between(md, lg) {
+      @content;
+    }
+  } @else if $breakpoint == lg {
+    @include media-between(lg, xl) {
+      @content;
+    }
+  } @else if $breakpoint == xl {
+    @include media-between(xl, xxl) {
+      @content;
+    }
+  } @else if $breakpoint == xxl {
+    @include media-up(xxl) {
+      @content;
+    }
+  }
+}
+
+// 卡片樣式 mixin
+@mixin card-style($padding: vars.$card-padding, $shadow: vars.$shadow-light) {
+  background: vars.$bg-white;
+  border: 1px solid vars.$border-light;
+  border-radius: vars.$border-radius-lg;
+  padding: $padding;
+  box-shadow: $shadow;
+  transition: vars.$transition-base;
+
+  &:hover {
+    box-shadow: vars.$shadow-base;
+    transform: translateY(-2px);
+  }
+}
+
+// 按鈕樣式 mixin
+@mixin button-style($bg-color: vars.$primary-color, $text-color: white, $hover-bg: null) {
+  $hover-color: $hover-bg;
+  @if $hover-color == null {
+    $hover-color: color.adjust($bg-color, $lightness: -10%);
+  }
+  
+  background-color: $bg-color;
+  color: $text-color;
+  border: 1px solid $bg-color;
+  border-radius: vars.$border-radius-base;
+  padding: vars.$spacing-sm vars.$spacing-md;
+  font-weight: vars.$font-weight-medium;
+  transition: vars.$transition-base;
+  cursor: pointer;
+
+  &:hover {
+    background-color: $hover-color;
+    border-color: $hover-color;
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+// 輸入框樣式 mixin
+@mixin input-style() {
+  border: 1px solid vars.$border-base;
+  border-radius: vars.$border-radius-base;
+  padding: vars.$spacing-sm vars.$spacing-md;
+  font-size: vars.$font-size-base;
+  transition: vars.$transition-base;
+
+  &:focus {
+    border-color: vars.$primary-color;
+    box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+    outline: none;
+  }
+
+  &::placeholder {
+    color: vars.$text-placeholder;
+  }
+}
+
+// 文字截斷 mixin
+@mixin text-ellipsis($lines: 1) {
+  @if $lines == 1 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  } @else {
+    display: -webkit-box;
+    -webkit-line-clamp: $lines;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+// 居中對齊 mixin
+@mixin center-flex($direction: row) {
+  display: flex;
+  flex-direction: $direction;
+  justify-content: center;
+  align-items: center;
+}
+
+// 絕對居中 mixin
+@mixin absolute-center() {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+// 清除浮動 mixin
+@mixin clearfix() {
+  &::after {
+    content: '';
+    display: table;
+    clear: both;
+  }
+}
+
+// 漸變背景 mixin
+@mixin gradient-bg($start-color, $end-color, $direction: to right) {
+  background: linear-gradient($direction, $start-color, $end-color);
+}
+
+// 會員主題漸變 mixin
+@mixin member-gradient() {
+  @include gradient-bg(vars.$member-secondary, rgba(224, 234, 252, 0.5), 135deg);
+}
+
+// 陰影層級 mixin
+@mixin shadow($level: 1) {
+  @if $level == 1 {
+    box-shadow: vars.$shadow-light;
+  } @else if $level == 2 {
+    box-shadow: vars.$shadow-base;
+  } @else if $level == 3 {
+    box-shadow: vars.$shadow-dark;
+  }
+}
+
+// 動畫 mixin
+@mixin fade-in($duration: 0.3s) {
+  animation: fadeIn $duration ease-in-out;
+}
+
+@mixin slide-up($duration: 0.3s) {
+  animation: slideUp $duration vars.$ease-out-quart;
+}
+
+// 關鍵幀動畫
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// 會員頁面專用 mixin
+@mixin member-card() {
+  @include card-style();
+  border: 1px solid vars.$member-secondary;
+  
+  &:hover {
+    border-color: vars.$member-primary;
+    box-shadow: 0 4px 12px rgba(64, 158, 255, 0.15);
+  }
+}
+
+@mixin member-button() {
+  @include button-style(vars.$member-primary, white, vars.$member-accent);
+}
+
+// 響應式字體大小 mixin
+@mixin responsive-font($mobile-size, $desktop-size) {
+  font-size: $mobile-size;
+  
+  @include media-up(md) {
+    font-size: $desktop-size;
+  }
+}

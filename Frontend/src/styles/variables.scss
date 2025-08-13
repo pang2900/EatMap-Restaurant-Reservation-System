@@ -1,0 +1,108 @@
+// ===========================================
+// 設計系統變數定義
+// ===========================================
+
+// 主色調
+$primary-color: #409eff;
+$success-color: #67c23a;
+$warning-color: #e6a23c;
+$danger-color: #f56c6c;
+$info-color: #909399;
+
+// 會員專用色彩
+$member-primary: #409eff;
+$member-secondary: #e0eafc;
+$member-accent: #667eea;
+$member-background: linear-gradient(135deg, #f5f5f5 0%, #e0eafc 100%);
+
+// 文字色彩
+$text-primary: #303133;
+$text-regular: #606266;
+$text-secondary: #909399;
+$text-placeholder: #c0c4cc;
+
+// 背景色彩
+$bg-white: #ffffff;
+$bg-light: #f8f9fa;
+$bg-lighter: #fafafa;
+$bg-dark: #2c3e50;
+
+// 邊框色彩
+$border-light: #e4e7ed;
+$border-base: #dcdfe6;
+$border-dark: #d3d4d6;
+
+// 陰影
+$shadow-light: 0 2px 4px rgba(0, 0, 0, 0.12), 0 0 6px rgba(0, 0, 0, 0.04);
+$shadow-base: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+$shadow-dark: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+// 統一間距
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 32px;
+$spacing-xxl: 48px;
+
+// 組件間距
+$component-margin: $spacing-lg;
+$section-padding: $spacing-xl;
+$card-padding: $spacing-lg;
+
+// 字體大小
+$font-size-xs: 12px;
+$font-size-sm: 14px;
+$font-size-base: 16px;
+$font-size-lg: 18px;
+$font-size-xl: 20px;
+$font-size-xxl: 24px;
+
+// 標題字體
+$h1-font-size: 28px;
+$h2-font-size: 24px;
+$h3-font-size: 20px;
+$h4-font-size: 18px;
+$h5-font-size: 16px;
+$h6-font-size: 14px;
+
+// 字體粗細
+$font-weight-light: 300;
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-bold: 700;
+
+// 行高
+$line-height-base: 1.5;
+$line-height-sm: 1.25;
+$line-height-lg: 1.75;
+
+// 字體家族
+$font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+$font-family-mono: SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+
+// 圓角
+$border-radius-xs: 2px;
+$border-radius-sm: 4px;
+$border-radius-base: 6px;
+$border-radius-lg: 8px;
+$border-radius-xl: 12px;
+$border-radius-round: 50%;
+
+// Z-index 層級
+$z-index-dropdown: 1000;
+$z-index-sticky: 1020;
+$z-index-fixed: 1030;
+$z-index-modal-backdrop: 1040;
+$z-index-modal: 1050;
+$z-index-popover: 1060;
+$z-index-tooltip: 1070;
+
+// 過渡動畫
+$transition-base: all 0.3s ease;
+$transition-fast: all 0.15s ease;
+$transition-slow: all 0.5s ease;
+
+// 動畫緩動函數
+$ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+$ease-in-out-quart: cubic-bezier(0.77, 0, 0.175, 1);

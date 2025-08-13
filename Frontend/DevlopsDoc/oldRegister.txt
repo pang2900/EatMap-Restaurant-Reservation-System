@@ -1,0 +1,345 @@
+src/api/member.js
+import api from './api';
+
+// Base URLs for different API sections
+const ACCOUNT_BASE_URL = '/MemberAccount';
+const MEMBER_CENTER_BASE_URL = '/MemberCenter';
+const ADMIN_MEMBER_BASE_URL = '/AdminMember';
+const ROLE_BASE_URL = '/Role';
+
+// --- Customer/Public facing APIs ---
+
+// 正式會員註冊
+export const register = (data) => {
+  const payload = {
+    nickname: data.nickname,
+    loginProvider: data.loginProvider, // "email" or "phone"
+    providerKey: data.providerKey,     // email or phone number
+    password: data.password,
+    phoneNumber: data.phoneNumber
+  };
+  return api.post(`${ACCOUNT_BASE_URL}/register`, payload);
+};
+
+// 手機快速註冊
+export const quickRegister = (data) => {
+  const payload = {
+    nickname: data.nickname,
+    phone: data.phone
+  };
+  return api.post(`${ACCOUNT_BASE_URL}/quick-register`, payload);
+};
+
+// 發送驗證碼 (for registration or other purposes)
+export const sendVerificationCode = (data) => {
+  // data should be { contact: '...', type: 'phone'/'email' }
+  return api.post(`${ACCOUNT_BASE_URL}/send-verification-code`, data);
+};
+
+// 驗證手機驗證碼
+export const verifyCode = (data) => {
+  const payload = {
+    phoneNumber: data.phoneNumber,
+    code: data.code
+  };
+  return api.post(`${ACCOUNT_BASE_URL}/verify-code`, payload);
+};
+
+// 登入
+export const login = (data) => {
+  const payload = {
+    loginProvider: data.loginProvider, // "phone", "email", "google", "facebook"
+    providerKey: data.providerKey,     // phone, email, or 3rd-party id
+    password: data.password            // only for password-based login
+  };
+  return api.post(`${ACCOUNT_BASE_URL}/login`, payload);
+};
+
+// 忘記密碼 (請求發送重設碼)
+export const forgotPassword = (data) => {
+  // data should be { providerKey: '...' }
+  return api.post(`${ACCOUNT_BASE_URL}/forgot-password`, data);
+};
+
+// 重設密碼
+export const resetPassword = (data) => {
+  // data should be { token: '...', newPassword: '...' }
+  return api.post(`${ACCOUNT_BASE_URL}/reset-password`, data);
+};
+
+
+// --- Authenticated Member APIs ---
+
+// 會員中心 - 取得個人資料
+export const fetchMyProfile = () => {
+  return api.get(`${MEMBER_CENTER_BASE_URL}/profile`);
+};
+
+// 會員中心 - 更新個人資料
+export const updateMyProfile = (data) => {
+  return api.put(`${MEMBER_CENTER_BASE_URL}/profile`, data);
+};
+
+// 會員中心 - 取得預約紀錄
+export const fetchMyReservations = () => {
+  return api.get(`${MEMBER_CENTER_BASE_URL}/reservations`);
+};
+
+// 會員中心 - 取得評論紀錄
+export const fetchMyComments = () => {
+  return api.get(`${MEMBER_CENTER_BASE_URL}/comments`);
+};
+
+// 點數記錄查詢
+export const fetchPointLogs = (params) => {
+  return api.get('/Point/history', { params }); // Corrected path based on member-api.md
+};
+
+
+// --- Admin APIs ---
+
+// 系統管理員查看所有會員
+export const getAllMembers = (params) => {
+  return api.get(ADMIN_MEMBER_BASE_URL, { params }); // Corrected path
+};
+
+// 系統管理員賦予會員角色
+export const assignRoleToMember = (data) => {
+  return api.post(`${ADMIN_MEMBER_BASE_URL}/assign-role`, data);
+};
+
+// 獲取所有角色列表
+export const fetchAllRoles = () => {
+  return api.get(ROLE_BASE_URL);
+};
+
+// (Legacy or Undocumented, kept for compatibility)
+// 查詢特定會員資料
+export const fetchUserProfile = (memberId) => {
+  return api.get(`${ACCOUNT_BASE_URL}/profile`, { 
+    params: { memberId } 
+  });
+};
+
+// (Legacy or Undocumented, kept for compatibility)
+// 修改特定會員資料
+export const updateUserProfile = (data) => {
+  return api.put(`${ACCOUNT_BASE_URL}/profile`, data);
+};
+
+
+// --- Helper Functions ---
+
+// 輔助函數：將舊格式登入資料轉換為新格式
+export const convertLegacyLoginData = (legacyData) => {
+  if (legacyData.email) {
+    return {
+      loginProvider: 'email',
+      providerKey: legacyData.email,
+      password: legacyData.password
+    };
+  }
+  if (legacyData.phone) {
+    return {
+      loginProvider: 'phone',
+      providerKey: legacyData.phone,
+      password: legacyData.password
+    };
+  }
+  return legacyData;
+};
+
+// 輔助函數：將舊格式註冊資料轉換為新格式
+export const convertLegacyRegisterData = (legacyData) => {
+  const loginProvider = legacyData.email ? 'email' : 'phone';
+  const providerKey = legacyData.email || legacyData.phone;
+  
+  return {
+    nickname: legacyData.nickname,
+    loginProvider,
+    providerKey,
+    password: legacyData.password,
+    phone: legacyData.phone,
+    birthDate: legacyData.birthDate
+  };
+};
+
+<!-- D:\iSpanProject\EatMap_FrontEnd\src\views\Register.vue -->
+<template>
+  <div class="register-container">
+    <el-card class="register-card">
+      <template #header>
+        <div class="card-header">
+          <h2 v-if="authStore.needsVerification">請輸入手機驗證碼</h2>
+          <h2 v-else>會員註冊</h2>
+        </div>
+      </template>
+
+      <!-- 驗證碼輸入介面 -->
+      <template v-if="authStore.needsVerification">
+        <el-form @submit.prevent="handleVerifyCode">
+          <p>驗證碼已發送至：{{ authStore.phoneForVerification }}</p>
+          <el-form-item label="驗證碼" prop="verificationCode">
+            <el-input v-model="verificationCode" placeholder="請輸入驗證碼" :prefix-icon="Key" />
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" @click="handleVerifyCode" :loading="loading" style="width: 100%">驗證</el-button>
+          </el-form-item>
+        </el-form>
+      </template>
+
+      <!-- 原始註冊表單 -->
+      <template v-else>
+        <el-form :model="form" :rules="rules" ref="registerForm" label-width="80px" @submit.prevent="handleRegister">
+          <el-form-item label="手機號碼" prop="phone">
+            <el-input v-model="form.phone" placeholder="請輸入手機號碼" :prefix-icon="Phone" />
+          </el-form-item>
+          <el-form-item label="信箱" prop="email">
+            <el-input v-model="form.email" placeholder="請輸入信箱" :prefix-icon="Message" />
+          </el-form-item>
+          <el-form-item label="暱稱" prop="nickname">
+            <el-input v-model="form.nickname" placeholder="請輸入暱稱" :prefix-icon="User" />
+          </el-form-item>
+          <el-form-item label="密碼" prop="password">
+            <el-input v-model="form.password" type="password" placeholder="請輸入密碼" :prefix-icon="Lock" show-password />
+          </el-form-item>
+          <el-form-item label="確認密碼" prop="confirmPassword">
+            <el-input v-model="form.confirmPassword" type="password" placeholder="請再次輸入密碼" :prefix-icon="Lock" show-password />
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" @click="handleRegister" :loading="loading" style="width: 100%">註冊</el-button>
+          </el-form-item>
+          <el-form-item>
+            <el-button type="text" @click="$router.push('/login')" style="width: 100%">已有帳號？登入</el-button>
+          </el-form-item>
+        </el-form>
+      </template>
+    </el-card>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import { ElMessage } from 'element-plus'
+import { Phone, Lock, User, Message, Key } from '@element-plus/icons-vue'
+
+const router = useRouter()
+const authStore = useAuthStore()
+const registerForm = ref(null)
+const loading = ref(false)
+const verificationCode = ref('000000') // 開發階段預設驗證碼
+
+const form = reactive({
+  phone: '',
+  email: '',
+  nickname: '',
+  password: '',
+  confirmPassword: ''
+})
+
+const validatePass = (rule, value, callback) => {
+  if (value === '') {
+    callback(new Error('請輸入密碼'))
+  } else if (value.length < 6) {
+    callback(new Error('密碼至少6個字元'))
+  } else {
+    if (form.confirmPassword !== '') {
+      registerForm.value.validateField('confirmPassword')
+    }
+    callback()
+  }
+}
+
+const validatePass2 = (rule, value, callback) => {
+  if (value === '') {
+    callback(new Error('請再次輸入密碼'))
+  } else if (value !== form.password) {
+    callback(new Error('兩次輸入密碼不一致!'))
+  } else {
+    callback()
+  }
+}
+
+const rules = {
+  phone: [
+    { required: true, message: '請輸入手機號碼', trigger: 'blur' },
+    { pattern: /^09\d{8}$/, message: '請輸入正確的手機號碼格式', trigger: 'blur' }
+  ],
+  email: [
+    { type: 'email', message: '請輸入有效的信箱地址', trigger: ['blur', 'change'] }
+  ],
+  nickname: [
+    { required: true, message: '請輸入暱稱', trigger: 'blur' }
+  ],
+  password: [
+    { required: true, validator: validatePass, trigger: 'blur' }
+  ],
+  confirmPassword: [
+    { required: true, validator: validatePass2, trigger: 'blur' }
+  ]
+}
+
+const handleRegister = async () => {
+  if (!registerForm.value) return
+  try {
+    await registerForm.value.validate()
+    loading.value = true
+    const registerPayload = {
+      nickname: form.nickname,
+      loginProvider: 'phone',
+      providerKey: form.phone,
+      password: form.password,
+      phoneNumber: form.phone,
+      email: form.email
+    }
+    await authStore.register(registerPayload)
+    ElMessage.success('註冊成功，請收取驗證碼')
+  } catch (error) {
+    console.error('註冊錯誤:', error)
+    ElMessage.error('註冊失敗，請檢查輸入資料')
+  } finally {
+    loading.value = false
+  }
+}
+
+const handleVerifyCode = async () => {
+  loading.value = true
+  try {
+    await authStore.verifyCode(verificationCode.value)
+    ElMessage.success('驗證成功，已自動登入')
+    router.push('/member')
+  } catch (error) {
+    console.error('驗證錯誤:', error)
+    ElMessage.error('驗證失敗')
+  } finally {
+    loading.value = false
+  }
+}
+</script>
+
+<style scoped>
+.register-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f5f5f5 0%, #e0eafc 100%);
+}
+
+.register-card {
+  width: 100%;
+  max-width: 400px;
+  margin: 20px;
+}
+
+.card-header {
+  text-align: center;
+}
+
+.card-header h2 {
+  margin: 0;
+  color: #409eff;
+}
+</style> 

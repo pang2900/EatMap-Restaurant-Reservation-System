@@ -1,0 +1,147 @@
+// ===========================================
+// Dashboard 設計 Token 定義
+// ===========================================
+
+// 引入現有變數
+@use './variables' as vars;
+
+// Dashboard 專用顏色 (基於現有系統)
+$dashboard-primary: vars.$primary-color; // #409eff
+$dashboard-success: vars.$success-color; // #67c23a
+$dashboard-warning: vars.$warning-color; // #e6a23c
+$dashboard-danger: vars.$danger-color; // #f56c6c
+$dashboard-info: vars.$info-color; // #909399
+
+// 會員和管理員主題色彩
+$dashboard-member-primary: #409eff;
+$dashboard-member-secondary: #e0eafc;
+$dashboard-member-accent: #667eea;
+$dashboard-member-light: #f0f7ff;
+$dashboard-member-gradient: linear-gradient(135deg, #667eea 0%, #409eff 100%);
+
+$dashboard-admin-primary: #2c3e50;
+$dashboard-admin-secondary: #34495e;
+$dashboard-admin-accent: #3498db;
+$dashboard-admin-light: #ecf0f1;
+$dashboard-admin-gradient: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+
+// 主題映射變數 (CSS 自定義屬性支援)
+:root {
+  // 預設主題 (會員)
+  --dashboard-theme-primary: #{$dashboard-member-primary};
+  --dashboard-theme-secondary: #{$dashboard-member-secondary};
+  --dashboard-theme-accent: #{$dashboard-member-accent};
+  --dashboard-theme-light: #{$dashboard-member-light};
+  --dashboard-theme-gradient: #{$dashboard-member-gradient};
+  
+  // 主題過渡動畫
+  --dashboard-theme-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+// 背景色 (使用現有變數)
+$dashboard-bg: vars.$bg-lighter; // #fafafa
+$dashboard-card-bg: vars.$bg-white; // #ffffff
+$dashboard-section-bg: vars.$bg-light; // #f8f9fa
+
+// 文字色 (使用現有變數)
+$dashboard-text-primary: vars.$text-primary; // #303133
+$dashboard-text-secondary: vars.$text-regular; // #606266
+$dashboard-text-muted: vars.$text-secondary; // #909399
+$dashboard-text-placeholder: vars.$text-placeholder; // #c0c4cc
+
+// 邊框色 (使用現有變數)
+$dashboard-border-light: vars.$border-light; // #e4e7ed
+$dashboard-border-base: vars.$border-base; // #dcdfe6
+$dashboard-border-dark: vars.$border-dark; // #d3d4d6
+
+// Dashboard 專用間距 (基於現有系統)
+$dashboard-section-gap: vars.$spacing-lg; // 24px
+$dashboard-card-padding: vars.$spacing-lg; // 24px
+$dashboard-card-gap: vars.$spacing-md; // 16px
+$dashboard-stat-gap: 20px;
+$dashboard-content-padding: vars.$spacing-md; // 16px
+
+// 響應式間距 (基於現有系統)
+$dashboard-mobile-padding: vars.$spacing-md; // 16px
+$dashboard-tablet-padding: 20px;
+$dashboard-desktop-padding: vars.$spacing-lg; // 24px
+
+// Dashboard 卡片陰影 (基於現有系統)
+$dashboard-shadow-light: vars.$shadow-light;
+$dashboard-shadow-base: vars.$shadow-base;
+$dashboard-shadow-dark: vars.$shadow-dark;
+$dashboard-shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.12);
+
+// Dashboard 圓角
+$dashboard-border-radius: vars.$border-radius-lg; // 8px
+$dashboard-border-radius-lg: vars.$border-radius-xl; // 12px
+$dashboard-border-radius-xl: 16px;
+
+// Dashboard 字體大小
+$dashboard-title-size: vars.$h3-font-size; // 20px
+$dashboard-subtitle-size: vars.$font-size-base; // 16px
+$dashboard-stat-value-size: 32px;
+$dashboard-stat-label-size: vars.$font-size-sm; // 14px
+$dashboard-action-size: vars.$font-size-sm; // 14px
+
+// Dashboard 字體粗細
+$dashboard-title-weight: vars.$font-weight-medium; // 500
+$dashboard-stat-value-weight: vars.$font-weight-bold; // 700
+$dashboard-stat-label-weight: vars.$font-weight-normal; // 400
+
+// Dashboard 過渡動畫
+$dashboard-transition: vars.$transition-base; // all 0.3s ease
+$dashboard-transition-fast: vars.$transition-fast; // all 0.15s ease
+$dashboard-hover-transform: translateY(-2px);
+$dashboard-active-transform: translateY(0);
+
+// Dashboard 統計卡片專用
+$dashboard-stat-icon-size: 64px;
+$dashboard-stat-icon-radius: vars.$border-radius-xl; // 12px
+$dashboard-stat-change-size: vars.$font-size-xs; // 12px
+
+// Dashboard 快速操作專用
+$dashboard-action-button-height: 48px;
+$dashboard-action-button-radius: vars.$border-radius-base; // 6px
+$dashboard-action-icon-size: 20px;
+
+// Dashboard 空狀態專用
+$dashboard-empty-icon-size: 80px;
+$dashboard-empty-title-size: vars.$font-size-lg; // 18px
+$dashboard-empty-desc-size: vars.$font-size-sm; // 14px
+
+// Dashboard 網格系統
+$dashboard-grid-columns: 12;
+$dashboard-grid-gutter: vars.$spacing-lg; // 24px
+$dashboard-grid-gutter-mobile: vars.$spacing-md; // 16px
+
+// Dashboard Z-index 層級
+$dashboard-z-card: 1;
+$dashboard-z-dropdown: vars.$z-index-dropdown; // 1000
+$dashboard-z-modal: vars.$z-index-modal; // 1050
+$dashboard-z-tooltip: vars.$z-index-tooltip; // 1070
+
+// Dashboard 載入狀態
+$dashboard-skeleton-bg: #f2f2f2;
+$dashboard-skeleton-shimmer: #e6e6e6;
+$dashboard-loading-spinner-size: 32px;
+
+// Dashboard 錯誤狀態
+$dashboard-error-bg: rgba(245, 108, 108, 0.1);
+$dashboard-error-border: rgba(245, 108, 108, 0.3);
+$dashboard-error-text: vars.$danger-color;
+
+// Dashboard 成功狀態
+$dashboard-success-bg: rgba(103, 194, 58, 0.1);
+$dashboard-success-border: rgba(103, 194, 58, 0.3);
+$dashboard-success-text: vars.$success-color;
+
+// Dashboard 警告狀態
+$dashboard-warning-bg: rgba(230, 162, 60, 0.1);
+$dashboard-warning-border: rgba(230, 162, 60, 0.3);
+$dashboard-warning-text: vars.$warning-color;
+
+// Dashboard 資訊狀態
+$dashboard-info-bg: rgba(144, 147, 153, 0.1);
+$dashboard-info-border: rgba(144, 147, 153, 0.3);
+$dashboard-info-text: vars.$info-color;

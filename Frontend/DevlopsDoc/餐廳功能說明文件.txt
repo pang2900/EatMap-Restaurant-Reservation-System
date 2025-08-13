@@ -1,0 +1,205 @@
+
+# 第一部分：系統設計理念與結構說明
+
+## 系統設計理念
+本系統基於 **平台與餐廳雙層管理模型** 設計，旨在滿足以下需求：
+
+- 支援多角色、多層次的數據管理，涵蓋平台全局管理與餐廳細部功能。
+- 保證數據完整性與操作高效性，適應大規模多用戶訪問。
+- 模組化與擴展性強，便於後期開發與維護。
+
+---
+
+## 系統功能架構與邏輯
+
+### 雙層管理邏輯
+1. **平台管理層：**
+   - 負責全局功能，如類別管理、系統設定、全域公告等。
+   - 平台管理員可以檢視並調整所有餐廳的資料。
+
+2. **餐廳管理層：**
+   - 每個餐廳有獨立的管理數據（如營業時間、描述、照片等）。
+   - 餐廳經營者僅能操作所屬餐廳的資料。
+
+### 模組用途與流程
+| 模組名稱              | 主要用途                                                         | 典型流程                                      |
+| ----------------- | ------------------------------------------------------------ | ----------------------------------------- |
+| 餐廳基本資料管理          | 記錄餐廳名稱、地址、聯絡方式等核心資訊                                            | **新增餐廳** → 設定基本資料 → 關聯類別、營業時間等                |
+| 餐廳類別管理            | 提供餐廳分類功能，便於用戶快速篩選                                                | **平台管理員** 設定全局類別 → 餐廳經營者關聯餐廳類別                |
+| 營業時間管理            | 定義餐廳每日營業時間，支援按星期設定                                                | **餐廳經營者** 新增/修改餐廳的營業時間                            |
+| 照片與描述管理           | 餐廳經營者上傳照片，新增描述，提升展示效果                                          | **經營者** 上傳照片 → 設定主要照片 → 編輯描述                     |
+| 客訴管理              | 讓用戶針對餐廳提出投訴，並由管理員處理                                              | **用戶** 提出客訴 → **管理員** 查閱並回覆                        |
+| 餐廳規則管理            | 定義餐廳適用的特定規則（如退款政策），以明確顯示與執行                                     | **餐廳經營者** 指定規則 → **平台管理員** 檢查統一性                  |
+
+---
+
+## 資料結構總覽與完整關聯圖
+
+### 資料結構總覽：
+1. 餐廳資料相關模組
+   - 餐廳基本資料（Restaurants）
+   - 餐廳類別（RestaurantCategories）
+   - 餐廳描述與照片（RestaurantDescriptions, RestaurantPhotos）
+   - 餐廳營業時間（RestaurantHours）
+
+2. 客訴與規則相關模組
+   - 客訴類型與記錄（ComplaintTypes, ComplainedRestaurants）
+   - 餐廳規則與規則關聯（Policy, restaurant_policy_map）
+
+### 完整關聯圖描述：
+
+1. **Restaurants**（餐廳基本資料）  
+   - 與 **RestaurantCategories** 建立多對多關係，透過 **restaurant_category_map** 表實現。  
+   - 透過 **RestaurantDescriptions** 儲存餐廳描述資訊。  
+   - 透過 **RestaurantHours** 定義餐廳的營業時間。  
+   - 透過 **RestaurantPhotos** 管理餐廳圖片。  
+   - 與 **ComplainedRestaurants** 建立一對多關係，用於記錄客訴資訊。  
+   - 與 **restaurant_policy_map** 建立多對多關係，關聯 **Policy** 表儲存餐廳規則。  
+
+2. **RestaurantCategories**（餐廳類別）  
+   - 多對多關聯 **Restaurants**，透過 **restaurant_category_map** 表。  
+
+3. **ComplainedRestaurants**（客訴餐廳）  
+   - 連接 **ComplaintTypes** 表記錄客訴類型與細節。  
+
+4. **restaurant_policy_map**（餐廳規則對應）  
+   - 連接 **Restaurants** 和 **Policy** 表，儲存餐廳適用的規則。  
+
+---
+
+## 權限說明
+
+- **平台管理員**  
+  可操作全局資料（類別設定、規則制定）以及檢視餐廳數據。
+  
+- **餐廳經營者**  
+  僅能編輯所屬餐廳的描述、營業時間、照片及客訴處理。
+
+---
+
+# 第二部分：資料表詳細設計
+
+以下是圖片中每個資料表的欄位設計，完整描述欄位用途，並標註是否允許為 NULL。
+
+---
+
+## 1️⃣ 餐廳基本資料表（Restaurants）
+
+| 欄位名稱           | 資料型態        | NULL | 說明                        |
+| ---------------- | ----------- | ---- | ------------------------- |
+| RestaurantID     | INT (PK)    | 否    | 餐廳唯一識別碼                 |
+| Name             | NVARCHAR(100) | 否    | 餐廳名稱                     |
+| Address          | NVARCHAR(150) | 否    | 餐廳地址                     |
+| Latitude         | DECIMAL(9, 6) | 是    | 餐廳緯度                     |
+| Longitude        | DECIMAL(9, 6) | 是    | 餐廳經度                     |
+| Phone            | NVARCHAR(15)  | 是    | 餐廳電話                     |
+| SupportsPickup   | NVARCHAR(10)  | 是    | 是否支援自取/訂位功能             |
+| CreatedDate      | DATETIME     | 否    | 建立時間                     |
+| LastModifiedID   | INT          | 是    | 最後修改人員 ID                |
+| LastModifiedName | NVARCHAR(20)  | 是    | 最後修改人員名稱                 |
+| UpdatedDate      | DATETIME     | 是    | 最後更新時間                   |
+| IsActive         | INT          | 否    | 是否啟用（1 啟用 / 0 停用）       |
+
+---
+
+## 2️⃣ 餐廳類別表（RestaurantCategories）
+
+| 欄位名稱           | 資料型態        | NULL | 說明                        |
+| ---------------- | ----------- | ---- | ------------------------- |
+| CategoryID       | INT (PK)    | 否    | 餐廳類別唯一識別碼              |
+| Name             | NVARCHAR(60) | 否    | 類別名稱                     |
+| CreatedDate      | DATETIME     | 否    | 建立時間                     |
+| LastModifiedID   | INT          | 是    | 最後修改人員 ID                |
+| LastModifiedName | NVARCHAR(20)  | 是    | 最後修改人員名稱                 |
+
+---
+
+## 3️⃣ 餐廳類別對應表（restaurant_category_map）
+
+| 欄位名稱           | 資料型態        | NULL | 說明                        |
+| ---------------- | ----------- | ---- | ------------------------- |
+| RestaurantID     | INT         | 否    | 餐廳 ID                    |
+| CategoryID       | INT         | 否    | 類別 ID                    |
+
+---
+
+## 4️⃣ 餐廳描述表（RestaurantDescriptions）
+
+| 欄位名稱           | 資料型態        | NULL | 說明                        |
+| ---------------- | ----------- | ---- | ------------------------- |
+| RestaurantID     | INT         | 否    | 餐廳 ID                    |
+| Title            | NVARCHAR(100) | 否    | 描述標題                     |
+| Content          | NVARCHAR(MAX) | 是    | 描述內容                     |
+| DisplayOrder     | INT          | 否    | 顯示順序                     |
+
+---
+
+## 5️⃣ 餐廳營業時間表（RestaurantHours）
+
+| 欄位名稱           | 資料型態        | NULL | 說明                        |
+| ---------------- | ----------- | ---- | ------------------------- |
+| RestaurantID     | INT         | 否    | 餐廳 ID                    |
+| DayOfWeek        | NVARCHAR(10) | 否    | 星期，例：週一、週二             |
+| OpenTime         | TIME         | 否    | 開放時間                     |
+| CloseTime        | TIME         | 否    | 結束時間                     |
+
+---
+
+## 6️⃣ 餐廳照片表（RestaurantPhotos）
+
+| 欄位名稱           | 資料型態        | NULL | 說明                        |
+| ---------------- | ----------- | ---- | ------------------------- |
+| PhotoID          | INT (PK)    | 否    | 照片 ID                    |
+| RestaurantID     | INT         | 否    | 餐廳 ID                    |
+| PhotoUrl         | NVARCHAR(MAX) | 否    | 照片存放路徑                  |
+| IsPrimary        | BIT          | 否    | 是否為主要顯示照片               |
+| UploadedDate     | DATETIME     | 是    | 照片上傳時間                  |
+
+---
+
+## 7️⃣ 客訴類型表（ComplaintTypes）
+
+| 欄位名稱           | 資料型態        | NULL | 說明                        |
+| ---------------- | ----------- | ---- | ------------------------- |
+| ComplaintTypeID  | INT (PK)    | 否    | 客訴類型 ID                 |
+| TypeName         | NVARCHAR(60) | 否    | 客訴類型名稱                  |
+| Description      | NVARCHAR(255) | 是    | 描述                        |
+
+---
+
+## 8️⃣ 客訴餐廳表（ComplainedRestaurants）
+
+| 欄位名稱           | 資料型態        | NULL | 說明                        |
+| ---------------- | ----------- | ---- | ------------------------- |
+| ComplaintID      | INT (PK)    | 否    | 客訴 ID                    |
+| RestaurantID     | INT         | 否    | 餐廳 ID                    |
+| MemberID         | INT         | 否    | 客訴會員 ID                 |
+| ComplaintDate    | DATETIME     | 否    | 客訴日期                     |
+| ComplaintTypeID  | INT         | 否    | 客訴類型                     |
+| ComplaintDetails | NVARCHAR(255) | 是    | 客訴內容                     |
+| Status           | NVARCHAR(10) | 否    | 處理狀態                     |
+| AdminResponse    | NVARCHAR(255) | 是    | 管理回覆                     |
+| LastUpdatedDate  | DATETIME     | 是    | 最後更新時間                   |
+
+---
+
+## 9️⃣ 餐廳規則表（Policy）
+
+| 欄位名稱           | 資料型態        | NULL | 說明                        |
+| ---------------- | ----------- | ---- | ------------------------- |
+| PolicyID         | INT (PK)    | 否    | 規則 ID                    |
+| PolicyName       | NVARCHAR(50) | 否    | 規則名稱                     |
+| PolicyNote       | NVARCHAR(MAX) | 是    | 規則內容                     |
+
+---
+
+## 🔟 餐廳規則對應表（restaurant_policy_map）
+
+| 欄位名稱           | 資料型態        | NULL | 說明                        |
+| ---------------- | ----------- | ---- | ------------------------- |
+| RestaurantID     | INT         | 否    | 餐廳 ID                    |
+| PolicyID         | INT         | 否    | 規則 ID                    |
+
+---
+
+如需調整或補充某些資料表，請告訴我！

@@ -1,0 +1,143 @@
+🍽️ 餐廳預約系統架構文檔
+
+📚 一、模組設計理念與應用場景
+本模組專為餐廳線上預約流程設計，涵蓋預約登記、時段控管、訂金管理、金流整合、通知發送、批次時段產生等功能。
+適用於需支援多元預約規則、彈性時段設定、顧客特殊需求、訂金收取與自動化通知的餐飲業管理平台。
+
+📐 二、資料表與關聯結構
+
+Reservation（預約主表）
+CREATE TABLE [dbo].[Reservation]
+    [ReservationID] INT IDENTITY(1,1) NOT NULL PRIMARY KEY, --預約ID
+    [MemberID] INT NOT NULL,                            --FK 預約人ID
+    [RestaurantID] INT NOT NULL,                        --FK 餐廳ID
+    [ReserveDate] DATE NOT NULL,                        --預約日期
+    [ReserveTime] TIME(7) NOT NULL,                     --預約時段
+    [ReserveNumber] INT NOT NULL,                       --預約人數
+    [ReserveNote] NVARCHAR(200) NULL,                   --預約備註(讓顧客可填寫特殊需求（如：素食、兒童座椅、過敏等）
+    [ReserveStatus] INT NULL,                           --預約狀態(1: 已預約 2: 已取消 3: 已完成 4: 未出席)
+    [Phone] NVARCHAR(20) NOT NULL,                      --聯絡電話
+    [CancelReason] NVARCHAR(100) NULL,                  --取消原因（如：臨時有事、天氣因素等）
+    [CancelDate] DATETIME NULL,          		--取消時間
+    [IsConfirmed] BIT NOT NULL,				--是否已確認
+    [ConfirmedDate] DATETIME NULL,			--確認時間
+    [ConfirmedBy] NVARCHAR(50) NULL,                    --確認人員帳號或ID
+    [AdvancePay] BIT NOT NULL,                          --是否需訂金
+    [AdvancePaymentID] INT NULL,                        --訂金ID
+    [PaymentOrderNo] NVARCHAR(50) NULL,      		--綠界訂單編號
+    [PaymentStatus] INT NULL,       		        --付款狀態(0:未付款 1:已付款 2:失敗 3:退款)
+    [PaymentDate] DATETIME NULL,             		--付款完成時間
+    [PaymentResponse] NVARCHAR(MAX) NULL;    		--金流回傳資訊
+    [IsActive] INT NOT NULL,                            --啟用狀態(0=未啟用 1=啟用 2=審核中 99=標記刪除)
+    [CreatedDate] DATETIME NOT NULL,                    --建立日期
+    [LastModifiedBy] NVARCHAR(50) NOT NULL,             --修改人員
+    [UpdatedDate] DATETIME NOT NULL,                    --更新日期
+
+ReservationNotification(通知主表)
+CREATE TABLE [dbo].[ReservationNotification] 
+    [NotificationID] INT IDENTITY(1,1) PRIMARY KEY, --通知ID
+    [ReservationID] INT NOT NULL,           -- FK 預約ID
+    [NotifyType] NVARCHAR(20) NOT NULL,     -- Email/SMS/APP
+    [NotifyContent] NVARCHAR(MAX) NULL,     -- 實際發送內容
+    [IsSuccess] BIT NOT NULL,               -- 是否發送成功
+    [SendDate] DATETIME NOT NULL,           -- 發送時間
+    [ErrorMessage] NVARCHAR(200) NULL       -- 發送失敗原因
+
+AvailableDateTime（可預約時段表）
+    [AvailableDateTimeID] INT IDENTITY(1,1) NOT NULL PRIMARY KEY, --可預約時段ID	       
+    [RestaurantID] INT NOT NULL,                                  --餐廳ID
+    [AvailableDate] DATETIME NOT NULL,                            --可預約日期
+    [AvailableTime] TIME(7) NOT NULL,                             --可預約時間
+    [MaxGuests] INT NOT NULL,                                     --可預約人數
+    [IsActive] INT NOT NULL,                                      --啟用狀態(0=未啟用 1=啟用 2=審核中 99=標記刪除)
+    [ReservePeriod] INT NULL DEFAULT ('未分類')                   --時段(0=早上 1=中午 2=下午 3=晚上)
+    [CreatedDate] DATETIME NOT NULL,                              --建立日期
+    [LastModifiedBy] NVARCHAR(50) NOT NULL,                       --修改人員
+    [UpdatedDate] DATETIME NOT NULL,                              --更新日期
+
+AutoGenerateTime（自動產生時段表）
+    [AutoGenerateTimeID] INT IDENTITY(1,1) NOT NULL PRIMARY KEY,  --自動產生時段ID
+    [RestaurantID] INT NOT NULL,                                  --餐廳ID
+    [AutoGDate] DATE NOT NULL,                                    --日期
+    [AutoGTime] TIME NOT NULL,                                    --時間
+    [CreatedDate] DATETIME NOT NULL,                              --建立日期
+    [LastModifiedBy] NVARCHAR(50) NOT NULL,                       --修改人員
+    [UpdatedDate] DATETIME NOT NULL,                              --更新日期
+
+AdvancePayment（訂金方案表）
+    [AdvancePaymentID] INT IDENTITY(1,1) NOT NULL PRIMARY KEY,    --訂金ID
+    [AdvanceCost] INT NOT NULL,                                   --訂金金額
+    [IsActive] INT NOT NULL,                                      --啟用狀態(0=未啟用 1=啟用 2=審核中 99=標記刪除)
+    [CreatedDate] DATETIME NOT NULL,                              --建立日期
+    [LastModifiedBy] NVARCHAR(50) NOT NULL,                       --修改人員
+    [UpdatedDate] DATETIME NOT NULL,                              --更新日期
+
+
+ 二、資料表與關聯結構
+Reservation（預約主表）
+記錄每一筆顧客預約的詳細資訊，包括預約人、餐廳、日期、時段、人數、狀態、備註、訂金、付款、審核、取消等。
+
+ReservationNotification（通知主表）
+記錄每一筆預約的通知發送紀錄，支援多種通知方式與多次發送，並可追蹤發送狀態與內容。
+
+AvailableDateTime（可預約時段表）
+設定每間餐廳、每一天、每個時段的可預約人數上限與狀態，支援時段分類。
+
+AutoGenerateTime（自動產生時段表）
+記錄批次自動產生的時段設定，方便快速建立大量可預約時段。
+
+AdvancePayment（訂金方案表）
+設定各種訂金金額與狀態，供預約時選擇是否需收取訂金。
+
+🔗 三、資料表之間關聯圖
+Reservation
+├── MemberID → 會員資料
+├── RestaurantID → 餐廳資料
+├── AdvancePaymentID → AdvancePayment（訂金方案）
+├── ReservationID → ReservationNotification（通知紀錄）
+├── ReserveDate/ReserveTime → AvailableDateTime（可預約時段）
+
+AvailableDateTime
+├── RestaurantID → 餐廳資料
+└── 可與 Reservation 以日期+時段關聯
+
+AutoGenerateTime
+├── RestaurantID → 餐廳資料
+└── 用於自動產生 AvailableDateTime
+
+AdvancePayment
+└── 被 Reservation 以 AdvancePaymentID 關聯
+
+ReservationNotification
+├── ReservationID → Reservation（預約主表）
+
+✨ 四、特色與應用建議
+彈性時段控管：可依餐廳、日期、時段設定預約人數上限，支援自動產生時段。
+訂金管理：可設定多種訂金方案，並與預約資料連動。
+金流整合：支援第三方金流（如綠界），可記錄付款狀態、訂單編號與回傳資訊。
+通知自動化：獨立通知紀錄表，支援多種通知方式與多次發送。
+完整追蹤欄位：每筆資料皆有建立、修改、操作人員等欄位，方便稽核與維護。
+取消與備註：支援取消原因、預約備註，提升顧客服務彈性。
+
+
+📘 範例情境：使用者 A 線上預約餐廳
+🎬 Step 1：A 選擇餐廳、日期、時段與人數
+
+A 選擇 2024/06/01 晚餐 18:00 2人 Reservation（ReserveDate, ReserveTime, ReserveNumber）
+系統查詢 AvailableDateTime，檢查人數上限
+
+💰 Step 2：A 選擇需付訂金，進行線上付款
+
+A 選擇訂金方案 Reservation.AdvancePaymentID
+系統產生金流訂單 Reservation.PaymentOrderNo, PaymentStatus
+付款完成 Reservation.PaymentStatus = 1, PaymentDate
+
+🔔 Step 3：系統自動發送通知
+
+系統發送簡訊/Email ReservationNotification（多筆通知紀錄）
+
+✅ Step 4：餐廳確認預約
+
+餐廳管理員確認預約 Reservation.IsConfirmed = 1, ConfirmedDate, ConfirmedBy
+test
+0714

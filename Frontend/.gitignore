@@ -1,0 +1,17 @@
+node_modules/
+.vite/
+.vscode/
+.DS_Store
+Thumbs.db
+.history/
+.vs/
+DevlopsDoc/AiPrompt.txt
+
+# 環境變數檔案
+.env
+.env.local
+.env.production
+.env.development
+
+# 但保留範例檔案
+!env.example

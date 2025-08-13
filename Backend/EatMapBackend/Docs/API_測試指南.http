@@ -1,0 +1,389 @@
+# EatMap Member API 測試指南
+# API Testing Guide for EatMap Member APIs
+# 
+# 此檔案包含新舊 API 路徑的測試範例
+# This file contains test examples for both old and new API paths
+#
+# 使用方式：
+# 1. 在 Visual Studio Code 中安裝 REST Client 擴展
+# 2. 點擊 "Send Request" 來執行測試
+# 3. 比較新舊 API 的回應結果
+
+### 變數設定 (Variables)
+@baseUrl = http://localhost:5000
+@contentType = application/json
+
+### ========================================
+### 認證相關 API 測試 (Authentication APIs)
+### ========================================
+
+### 1. 會員登入 - 舊版 API (v1.0)
+POST {{baseUrl}}/api/MemberAccount/login
+Content-Type: {{contentType}}
+
+{
+    "loginProvider": "email",
+    "providerKey": "test@example.com",
+    "password": "password123"
+}
+
+### 1. 會員登入 - 新版 API (v2.0)
+POST {{baseUrl}}/api/member/auth/login
+Content-Type: {{contentType}}
+X-API-Version: 2.0
+
+{
+    "loginProvider": "email",
+    "providerKey": "test@example.com",
+    "password": "password123"
+}
+
+### 2. 社群登入 - 舊版 API (v1.0)
+POST {{baseUrl}}/api/MemberAccount/social-login
+Content-Type: {{contentType}}
+
+{
+    "provider": "Google",
+    "idToken": "your-google-id-token-here"
+}
+
+### 2. 社群登入 - 新版 API (v2.0)
+POST {{baseUrl}}/api/member/auth/social-login
+Content-Type: {{contentType}}
+X-API-Version: 2.0
+
+{
+    "provider": "Google",
+    "idToken": "your-google-id-token-here"
+}
+
+### 3. 忘記密碼 - 舊版 API (v1.0)
+POST {{baseUrl}}/api/MemberAccount/forgot-password
+Content-Type: {{contentType}}
+
+{
+    "emailOrPhone": "test@example.com"
+}
+
+### 3. 忘記密碼 - 新版 API (v2.0)
+POST {{baseUrl}}/api/member/auth/forgot-password
+Content-Type: {{contentType}}
+X-API-Version: 2.0
+
+{
+    "emailOrPhone": "test@example.com"
+}
+
+### 4. 重設密碼 - 舊版 API (v1.0)
+POST {{baseUrl}}/api/MemberAccount/reset-password
+Content-Type: {{contentType}}
+
+{
+    "token": "reset-token-here",
+    "newPassword": "newPassword123"
+}
+
+### 4. 重設密碼 - 新版 API (v2.0)
+POST {{baseUrl}}/api/member/auth/reset-password
+Content-Type: {{contentType}}
+X-API-Version: 2.0
+
+{
+    "token": "reset-token-here",
+    "newPassword": "newPassword123"
+}
+
+### ========================================
+### 註冊相關 API 測試 (Registration APIs)
+### ========================================
+
+### 5. 正式會員註冊 - 舊版 API (v1.0)
+POST {{baseUrl}}/api/MemberAccount/register
+Content-Type: {{contentType}}
+
+{
+    "loginProvider": "email",
+    "providerKey": "newuser@example.com",
+    "password": "password123",
+    "nickname": "新用戶",
+    "phoneNumber": "0912345678",
+    "birthDate": "1990-01-01"
+}
+
+### 5. 正式會員註冊 - 新版 API (v2.0)
+POST {{baseUrl}}/api/member/registration/register
+Content-Type: {{contentType}}
+X-API-Version: 2.0
+
+{
+    "loginProvider": "email",
+    "providerKey": "newuser@example.com",
+    "password": "password123",
+    "nickname": "新用戶",
+    "phoneNumber": "0912345678",
+    "birthDate": "1990-01-01"
+}
+
+### 6. 手機快速註冊 - 舊版 API (v1.0)
+POST {{baseUrl}}/api/MemberAccount/quick-register
+Content-Type: {{contentType}}
+
+{
+    "phoneNumber": "0987654321",
+    "nickname": "快速註冊用戶"
+}
+
+### 6. 手機快速註冊 - 新版 API (v2.0)
+POST {{baseUrl}}/api/member/registration/quick-register
+Content-Type: {{contentType}}
+X-API-Version: 2.0
+
+{
+    "phoneNumber": "0987654321",
+    "nickname": "快速註冊用戶"
+}
+
+### 7. 完成社群註冊 - 舊版 API (v1.0)
+POST {{baseUrl}}/api/MemberAccount/complete-social-registration
+Content-Type: {{contentType}}
+Authorization: Bearer your-jwt-token-here
+
+{
+    "phoneNumber": "0912345678",
+    "nickname": "社群用戶"
+}
+
+### 7. 完成社群註冊 - 新版 API (v2.0)
+POST {{baseUrl}}/api/member/registration/complete-social-registration
+Content-Type: {{contentType}}
+X-API-Version: 2.0
+Authorization: Bearer your-jwt-token-here
+
+{
+    "phoneNumber": "0912345678",
+    "nickname": "社群用戶"
+}
+
+### ========================================
+### 驗證相關 API 測試 (Verification APIs)
+### ========================================
+
+### 8. 驗證碼驗證 - 舊版 API (v1.0)
+POST {{baseUrl}}/api/MemberAccount/verify-code
+Content-Type: {{contentType}}
+
+{
+    "phoneNumber": "0912345678",
+    "code": "000000"
+}
+
+### 8. 驗證碼驗證 - 新版 API (v2.0)
+POST {{baseUrl}}/api/member/verification/verify-code
+Content-Type: {{contentType}}
+X-API-Version: 2.0
+
+{
+    "phoneNumber": "0912345678",
+    "code": "000000"
+}
+
+### 9. 手機號碼驗證 - 舊版 API (v1.0)
+POST {{baseUrl}}/api/MemberAccount/verify-phone
+Content-Type: {{contentType}}
+
+{
+    "memberId": 1,
+    "phoneNumber": "0912345678",
+    "smsCode": "000000"
+}
+
+### 9. 手機號碼驗證 - 新版 API (v2.0)
+POST {{baseUrl}}/api/member/verification/verify-phone
+Content-Type: {{contentType}}
+X-API-Version: 2.0
+
+{
+    "memberId": 1,
+    "phoneNumber": "0912345678",
+    "smsCode": "000000"
+}
+
+### 10. 發送驗證碼 - 舊版 API (v1.0)
+POST {{baseUrl}}/api/MemberAccount/send-verification-code
+Content-Type: {{contentType}}
+
+{
+    "phoneNumber": "0912345678",
+    "type": "Register"
+}
+
+### 10. 發送驗證碼 - 新版 API (v2.0)
+POST {{baseUrl}}/api/member/verification/send-verification-code
+Content-Type: {{contentType}}
+X-API-Version: 2.0
+
+{
+    "phoneNumber": "0912345678",
+    "type": "Register"
+}
+
+### 11. 發送手機驗證碼 - 舊版 API (v1.0)
+POST {{baseUrl}}/api/MemberAccount/send-phone-verification
+Content-Type: {{contentType}}
+Authorization: Bearer your-jwt-token-here
+
+{
+    "phoneNumber": "0912345678"
+}
+
+### 11. 發送手機驗證碼 - 新版 API (v2.0)
+POST {{baseUrl}}/api/member/verification/send-phone-verification
+Content-Type: {{contentType}}
+X-API-Version: 2.0
+Authorization: Bearer your-jwt-token-here
+
+{
+    "phoneNumber": "0912345678"
+}
+
+### ========================================
+### 個人資料相關 API 測試 (Profile APIs)
+### ========================================
+
+### 12. 查詢會員資料 - 舊版 API (v1.0)
+GET {{baseUrl}}/api/MemberAccount/profile?memberId=1
+Authorization: Bearer your-jwt-token-here
+
+### 12. 查詢會員資料 - 新版 API (v2.0)
+GET {{baseUrl}}/api/member/profile?memberId=1
+X-API-Version: 2.0
+Authorization: Bearer your-jwt-token-here
+
+### 13. 修改會員資料 - 舊版 API (v1.0)
+PUT {{baseUrl}}/api/MemberAccount/profile
+Content-Type: {{contentType}}
+
+{
+    "memberId": 1,
+    "nickname": "更新的暱稱",
+    "phone": "0987654321",
+    "birthDate": "1990-01-01"
+}
+
+### 13. 修改會員資料 - 新版 API (v2.0)
+PUT {{baseUrl}}/api/member/profile
+Content-Type: {{contentType}}
+X-API-Version: 2.0
+
+{
+    "memberId": 1,
+    "nickname": "更新的暱稱",
+    "phone": "0987654321",
+    "birthDate": "1990-01-01"
+}
+
+### ========================================
+### API 版本資訊測試 (API Version Information)
+### ========================================
+
+### 檢查 API 版本資訊 - 使用舊版路徑
+GET {{baseUrl}}/api/MemberAccount/profile?memberId=1
+Authorization: Bearer your-jwt-token-here
+
+### 檢查 API 版本資訊 - 使用新版路徑
+GET {{baseUrl}}/api/member/profile?memberId=1
+X-API-Version: 2.0
+Authorization: Bearer your-jwt-token-here
+
+### ========================================
+### 錯誤處理測試 (Error Handling Tests)
+### ========================================
+
+### 測試無效的登入資料 - 舊版 API
+POST {{baseUrl}}/api/MemberAccount/login
+Content-Type: {{contentType}}
+
+{
+    "loginProvider": "email",
+    "providerKey": "invalid@example.com",
+    "password": "wrongpassword"
+}
+
+### 測試無效的登入資料 - 新版 API
+POST {{baseUrl}}/api/member/auth/login
+Content-Type: {{contentType}}
+X-API-Version: 2.0
+
+{
+    "loginProvider": "email",
+    "providerKey": "invalid@example.com",
+    "password": "wrongpassword"
+}
+
+### 測試缺少必要欄位 - 舊版 API
+POST {{baseUrl}}/api/MemberAccount/register
+Content-Type: {{contentType}}
+
+{
+    "loginProvider": "email"
+    // 缺少其他必要欄位
+}
+
+### 測試缺少必要欄位 - 新版 API
+POST {{baseUrl}}/api/member/registration/register
+Content-Type: {{contentType}}
+X-API-Version: 2.0
+
+{
+    "loginProvider": "email"
+    // 缺少其他必要欄位
+}
+
+### ========================================
+### 效能測試 (Performance Tests)
+### ========================================
+
+### 批量測試 - 可以複製以下請求多次來測試效能
+
+### 效能測試 - 舊版登入 API
+POST {{baseUrl}}/api/MemberAccount/login
+Content-Type: {{contentType}}
+
+{
+    "loginProvider": "email",
+    "providerKey": "performance@test.com",
+    "password": "test123"
+}
+
+### 效能測試 - 新版登入 API
+POST {{baseUrl}}/api/member/auth/login
+Content-Type: {{contentType}}
+X-API-Version: 2.0
+
+{
+    "loginProvider": "email",
+    "providerKey": "performance@test.com",
+    "password": "test123"
+}
+
+### ========================================
+### 說明和注意事項 (Notes and Instructions)
+### ========================================
+
+# 測試步驟：
+# 1. 確保後端服務正在運行 (通常在 http://localhost:5000)
+# 2. 根據需要修改 @baseUrl 變數
+# 3. 對於需要認證的 API，請先登入獲取 JWT token
+# 4. 將獲取的 token 替換到 "your-jwt-token-here"
+# 5. 執行測試並比較新舊 API 的回應
+
+# 預期結果：
+# - 新舊 API 應該返回相同的資料結構
+# - 回應標頭應包含版本資訊 (X-API-Version)
+# - 舊版 API 應包含新路徑建議 (X-API-New-Path)
+# - 錯誤處理應該一致
+
+# 注意事項：
+# - 某些 API 需要有效的資料庫記錄才能測試
+# - Google 社群登入需要有效的 ID Token
+# - 驗證碼功能在測試環境中使用固定值 "000000"

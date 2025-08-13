@@ -1,0 +1,213 @@
+﻿{
+   "CodeGenerationMode": 4,
+   "ContextClassName": "EatMapV2Context",
+   "ContextNamespace": null,
+   "FilterSchemas": false,
+   "IncludeConnectionString": false,
+   "ModelNamespace": null,
+   "OutputContextPath": null,
+   "OutputPath": "Models",
+   "PreserveCasingWithRegex": true,
+   "ProjectRootNamespace": "EatMapBackend",
+   "Schemas": null,
+   "SelectedHandlebarsLanguage": 2,
+   "SelectedToBeGenerated": 0,
+   "T4TemplatePath": null,
+   "Tables": [
+      {
+         "Name": "[dbo].[AdvancePayment]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[AutoGenerateTime]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[AvailableDateTimeSlot]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Categories]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Comment]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[CommentLikes]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[CommentMentions]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[CommentPhotos]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[CommentSaves]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[ItemOption]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[ItemOptionGroup]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[MemberActionLog]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[MemberAppeal]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[MemberBlacklist]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[MemberLevelConfig]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[MemberLogins]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[MemberPointLog]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[MemberRoles]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Members]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Menu]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[MenuCategories]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[MenuOptionGroup]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Notifications]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[OrderDetail]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[OrderDetailOption]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Orders]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[PaymentLog]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Policy]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Report]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Reservation]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[RestaurantCalendar]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[RestaurantCategoryMap]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[RestaurantDescriptions]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[RestaurantHours]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[RestaurantPhotos]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[RestaurantPolicyMap]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Restaurants]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[RestaurantStaff]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[RestaurantStaffRole]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Roles]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Status]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[SystemLog]",
+         "ObjectType": 0
+      }
+   ],
+   "UiHint": null,
+   "UncountableWords": null,
+   "UseAsyncStoredProcedureCalls": true,
+   "UseBoolPropertiesWithoutDefaultSql": false,
+   "UseDatabaseNames": false,
+   "UseDatabaseNamesForRoutines": true,
+   "UseDateOnlyTimeOnly": true,
+   "UseDbContextSplitting": false,
+   "UseDecimalDataAnnotationForSprocResult": true,
+   "UseFluentApiOnly": true,
+   "UseHandleBars": false,
+   "UseHierarchyId": false,
+   "UseInflector": true,
+   "UseInternalAccessModifiersForSprocsAndFunctions": false,
+   "UseLegacyPluralizer": false,
+   "UseManyToManyEntity": false,
+   "UseNoDefaultConstructor": false,
+   "UseNoNavigations": false,
+   "UseNoObjectFilter": false,
+   "UseNodaTime": false,
+   "UseNullableReferences": false,
+   "UsePrefixNavigationNaming": false,
+   "UseSchemaFolders": false,
+   "UseSchemaNamespaces": false,
+   "UseSpatial": false,
+   "UseT4": false,
+   "UseT4Split": false
+}

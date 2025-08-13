@@ -1,0 +1,20 @@
+# Old Controllers Archive
+
+This folder contains controllers that have been identified as duplicates or obsolete but are preserved for reference.
+
+## Moved Controllers:
+
+### Duplicate Member Controllers (replaced by Customer controllers):
+- MemberCommentsController.cs - Duplicate of CustomerCommentsController
+- MemberRestaurantController.cs - Duplicate of CustomerRestaurantController  
+- MemberReservationController.cs - Marked as obsolete, replaced by UnifiedReservationController
+
+### Obsolete Reservation Controllers:
+- ReservationsController.cs - Commented out, replaced by UnifiedReservationController
+
+### Test Controllers (development only):
+- TestController.cs - Database connection testing
+- ErrorTestController.cs - Error handling testing
+
+### Migration Controller (temporary):
+- DataMigrationController.cs - Temporary data migration utility

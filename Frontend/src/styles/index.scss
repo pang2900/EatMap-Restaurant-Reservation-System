@@ -1,0 +1,348 @@
+// ===========================================
+// 主樣式入口文件
+// ===========================================
+
+// 1. 變數和配置
+@use './variables' as vars;
+@use './mixins' as mx;
+@use 'sass:color';
+@use 'sass:math';
+@use 'sass:map';
+
+// 2. Element Plus 主題
+@use './element-theme';
+
+// 3. 響應式設計
+@use './responsive';
+
+// 4. 工具類
+@use './utilities';
+
+// 5. Dashboard 樣式系統
+@use './dashboard-tokens';
+@use './dashboard';
+
+// 6. 全局基礎樣式
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  line-height: vars.$line-height-base;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: vars.$font-family-base;
+  font-size: vars.$font-size-base;
+  color: vars.$text-primary;
+  background-color: vars.$bg-light;
+  line-height: vars.$line-height-base;
+}
+
+// 標題樣式重置
+h1, h2, h3, h4, h5, h6 {
+  margin: 0 0 vars.$spacing-md 0;
+  font-weight: vars.$font-weight-medium;
+  line-height: vars.$line-height-sm;
+  color: vars.$text-primary;
+}
+
+h1 { font-size: vars.$h1-font-size; }
+h2 { font-size: vars.$h2-font-size; }
+h3 { font-size: vars.$h3-font-size; }
+h4 { font-size: vars.$h4-font-size; }
+h5 { font-size: vars.$h5-font-size; }
+h6 { font-size: vars.$h6-font-size; }
+
+// 段落樣式
+p {
+  margin: 0 0 vars.$spacing-md 0;
+  line-height: vars.$line-height-base;
+}
+
+// 連結樣式
+a {
+  color: vars.$primary-color;
+  text-decoration: none;
+  transition: vars.$transition-base;
+
+  &:hover {
+    color: color.adjust(vars.$primary-color, $lightness: -15%);
+    text-decoration: underline;
+  }
+
+  &:focus {
+    outline: 2px solid rgba(vars.$primary-color, 0.5);
+    outline-offset: 2px;
+  }
+}
+
+// 列表樣式
+ul, ol {
+  margin: 0 0 vars.$spacing-md 0;
+  padding-left: vars.$spacing-lg;
+}
+
+li {
+  margin-bottom: vars.$spacing-xs;
+}
+
+// 圖片樣式
+img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+
+// 表格樣式
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: vars.$spacing-lg;
+}
+
+th, td {
+  padding: vars.$spacing-sm vars.$spacing-md;
+  text-align: left;
+  border-bottom: 1px solid vars.$border-light;
+}
+
+th {
+  font-weight: vars.$font-weight-medium;
+  color: vars.$text-primary;
+  background-color: vars.$bg-lighter;
+}
+
+// 表單元素基礎樣式
+input, textarea, select {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+// 按鈕重置
+button {
+  font-family: inherit;
+  font-size: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+// 代碼樣式
+code {
+  font-family: vars.$font-family-mono;
+  font-size: 0.875em;
+  background-color: vars.$bg-lighter;
+  padding: 2px 4px;
+  border-radius: vars.$border-radius-xs;
+  color: vars.$danger-color;
+}
+
+pre {
+  font-family: vars.$font-family-mono;
+  background-color: vars.$bg-lighter;
+  padding: vars.$spacing-md;
+  border-radius: vars.$border-radius-base;
+  overflow-x: auto;
+  margin: 0 0 vars.$spacing-md 0;
+
+  code {
+    background: none;
+    padding: 0;
+    color: inherit;
+  }
+}
+
+// 分隔線
+hr {
+  border: none;
+  height: 1px;
+  background-color: vars.$border-light;
+  margin: vars.$spacing-lg 0;
+}
+
+// 滾動條樣式 (Webkit)
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: vars.$bg-lighter;
+  border-radius: vars.$border-radius-base;
+}
+
+::-webkit-scrollbar-thumb {
+  background: vars.$border-base;
+  border-radius: vars.$border-radius-base;
+  
+  &:hover {
+    background: vars.$border-dark;
+  }
+}
+
+// 選擇文字樣式
+::selection {
+  background-color: rgba(vars.$primary-color, 0.2);
+  color: vars.$text-primary;
+}
+
+::-moz-selection {
+  background-color: rgba(vars.$primary-color, 0.2);
+  color: vars.$text-primary;
+}
+
+// 焦點樣式
+:focus-visible {
+  outline: 2px solid vars.$primary-color;
+  outline-offset: 2px;
+}
+
+// 會員頁面容器樣式
+.member-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: vars.$spacing-lg;
+  
+  @media (max-width: 767px) {
+    padding: vars.$spacing-md;
+  }
+}
+
+.member-page {
+  min-height: 100vh;
+  background: vars.$member-background;
+  
+  .page-header {
+    background: white;
+    padding: vars.$spacing-lg;
+    margin-bottom: vars.$spacing-lg;
+    border-radius: vars.$border-radius-lg;
+    box-shadow: vars.$shadow-light;
+    
+    h1 {
+      margin: 0;
+      color: vars.$member-primary;
+      font-size: vars.$h2-font-size;
+      
+      @media (min-width: 768px) {
+        font-size: vars.$h1-font-size;
+      }
+    }
+  }
+  
+  .page-content {
+    background: white;
+    border-radius: vars.$border-radius-lg;
+    box-shadow: vars.$shadow-light;
+    overflow: hidden;
+  }
+}
+
+// 響應式容器
+.container {
+  width: 100%;
+  padding-right: vars.$spacing-md;
+  padding-left: vars.$spacing-md;
+  margin-right: auto;
+  margin-left: auto;
+  
+  @media (min-width: 576px) {
+    max-width: 540px;
+  }
+  
+  @media (min-width: 768px) {
+    max-width: 720px;
+  }
+  
+  @media (min-width: 992px) {
+    max-width: 960px;
+  }
+  
+  @media (min-width: 1200px) {
+    max-width: 1140px;
+  }
+  
+  @media (min-width: 1400px) {
+    max-width: 1320px;
+  }
+}
+
+// 網格系統
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-right: calc(-1 * vars.$spacing-sm);
+  margin-left: calc(-1 * vars.$spacing-sm);
+}
+
+.col {
+  flex: 1 0 0%;
+  padding-right: vars.$spacing-sm;
+  padding-left: vars.$spacing-sm;
+}
+
+// 響應式列 - 簡化版本
+@media (min-width: 576px) {
+  @for $i from 1 through 12 {
+    .col-sm-#{$i} {
+      flex: 0 0 calc(#{math.percentage(math.div($i, 12))});
+      max-width: calc(#{math.percentage(math.div($i, 12))});
+      padding-right: vars.$spacing-sm;
+      padding-left: vars.$spacing-sm;
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  @for $i from 1 through 12 {
+    .col-md-#{$i} {
+      flex: 0 0 calc(#{math.percentage(math.div($i, 12))});
+      max-width: calc(#{math.percentage(math.div($i, 12))});
+      padding-right: vars.$spacing-sm;
+      padding-left: vars.$spacing-sm;
+    }
+  }
+}
+
+@media (min-width: 992px) {
+  @for $i from 1 through 12 {
+    .col-lg-#{$i} {
+      flex: 0 0 calc(#{math.percentage(math.div($i, 12))});
+      max-width: calc(#{math.percentage(math.div($i, 12))});
+      padding-right: vars.$spacing-sm;
+      padding-left: vars.$spacing-sm;
+    }
+  }
+}
+
+// 無障礙輔助
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+// 列印樣式
+@media print {
+  * {
+    color: black !important;
+    background: white !important;
+    box-shadow: none !important;
+  }
+  
+  .no-print {
+    display: none !important;
+  }
+}

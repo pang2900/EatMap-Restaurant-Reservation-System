@@ -1,0 +1,513 @@
+// ===========================================
+// 響應式設計專用樣式
+// ===========================================
+
+@use './variables' as vars;
+@use './mixins' as mx;
+
+// 響應式斷點
+$breakpoints: (
+  xs: 0,
+  sm: 576px,
+  md: 768px,
+  lg: 992px,
+  xl: 1200px,
+  xxl: 1400px
+);
+
+// 觸控友好的最小尺寸
+$touch-target-min-size: 44px;
+$touch-spacing: 12px;
+
+// 響應式容器 mixin
+@mixin responsive-container() {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 vars.$spacing-md;
+  
+  @include mx.media-up(sm) {
+    max-width: 540px;
+  }
+  
+  @include mx.media-up(md) {
+    max-width: 720px;
+    padding: 0 vars.$spacing-lg;
+  }
+  
+  @include mx.media-up(lg) {
+    max-width: 960px;
+  }
+  
+  @include mx.media-up(xl) {
+    max-width: 1140px;
+  }
+  
+  @include mx.media-up(xxl) {
+    max-width: 1320px;
+  }
+}
+
+// 響應式網格 mixin
+@mixin responsive-grid($columns: 1, $gap: vars.$spacing-md) {
+  display: grid;
+  gap: $gap;
+  grid-template-columns: repeat($columns, 1fr);
+  
+  @include mx.media-up(sm) {
+    grid-template-columns: repeat(min($columns * 2, 2), 1fr);
+  }
+  
+  @include mx.media-up(md) {
+    grid-template-columns: repeat(min($columns * 2, 3), 1fr);
+  }
+  
+  @include mx.media-up(lg) {
+    grid-template-columns: repeat($columns, 1fr);
+  }
+}
+
+// 觸控友好按鈕 mixin
+@mixin touch-friendly-button() {
+  min-height: $touch-target-min-size;
+  min-width: $touch-target-min-size;
+  padding: vars.$spacing-sm vars.$spacing-md;
+  margin: vars.$spacing-xs;
+  border-radius: vars.$border-radius-lg;
+  font-size: vars.$font-size-base;
+  font-weight: vars.$font-weight-medium;
+  transition: vars.$transition-base;
+  cursor: pointer;
+  
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: vars.$shadow-base;
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+  
+  @include mx.media-down(md) {
+    width: 100%;
+    margin: vars.$spacing-xs 0;
+  }
+}
+
+// 響應式表單 mixin
+@mixin responsive-form() {
+  .el-form {
+    @include mx.media-down(md) {
+      .el-form-item {
+        margin-bottom: vars.$spacing-lg;
+        
+        .el-form-item__label {
+          width: 100% !important;
+          text-align: left;
+          margin-bottom: vars.$spacing-xs;
+        }
+        
+        .el-form-item__content {
+          margin-left: 0 !important;
+        }
+      }
+    }
+  }
+  
+  .el-input,
+  .el-select,
+  .el-date-picker {
+    width: 100%;
+    
+    .el-input__wrapper {
+      min-height: $touch-target-min-size;
+    }
+  }
+  
+  .el-button {
+    @include touch-friendly-button();
+  }
+}
+
+// 響應式卡片 mixin
+@mixin responsive-card() {
+  border-radius: vars.$border-radius-lg;
+  box-shadow: vars.$shadow-light;
+  transition: vars.$transition-base;
+  
+  .el-card__header {
+    padding: vars.$spacing-lg;
+    
+    @include mx.media-down(md) {
+      padding: vars.$spacing-md;
+    }
+  }
+  
+  .el-card__body {
+    padding: vars.$spacing-lg;
+    
+    @include mx.media-down(md) {
+      padding: vars.$spacing-md;
+    }
+  }
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: vars.$shadow-base;
+  }
+}
+
+// 響應式表格 mixin
+@mixin responsive-table() {
+  .el-table {
+    @include mx.media-down(md) {
+      .el-table__header-wrapper,
+      .el-table__body-wrapper {
+        overflow-x: auto;
+      }
+      
+      .el-table__header th,
+      .el-table__body td {
+        min-width: 120px;
+        white-space: nowrap;
+      }
+    }
+  }
+  
+  // 移動端表格替代方案
+  @include mx.media-down(sm) {
+    .mobile-table-alternative {
+      display: block;
+      
+      .table-item {
+        background: white;
+        border-radius: vars.$border-radius-base;
+        padding: vars.$spacing-md;
+        margin-bottom: vars.$spacing-md;
+        box-shadow: vars.$shadow-light;
+        
+        .item-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: vars.$spacing-sm;
+          padding-bottom: vars.$spacing-sm;
+          border-bottom: 1px solid vars.$border-light;
+        }
+        
+        .item-content {
+          .content-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: vars.$spacing-xs;
+            
+            .label {
+              font-weight: vars.$font-weight-medium;
+              color: vars.$text-secondary;
+            }
+            
+            .value {
+              color: vars.$text-primary;
+            }
+          }
+        }
+        
+        .item-actions {
+          margin-top: vars.$spacing-md;
+          padding-top: vars.$spacing-sm;
+          border-top: 1px solid vars.$border-light;
+          display: flex;
+          gap: vars.$spacing-sm;
+          flex-wrap: wrap;
+          
+          .el-button {
+            flex: 1;
+            min-width: 80px;
+          }
+        }
+      }
+    }
+  }
+}
+
+// 響應式導航 mixin
+@mixin responsive-navigation() {
+  .member-sidebar {
+    @include mx.media-down(lg) {
+      position: fixed;
+      top: 0;
+      left: -280px;
+      width: 280px;
+      height: 100vh;
+      z-index: vars.$z-index-modal;
+      background: white;
+      box-shadow: vars.$shadow-dark;
+      transition: left 0.3s ease;
+      
+      &.is-open {
+        left: 0;
+      }
+    }
+  }
+  
+  .sidebar-overlay {
+    @include mx.media-down(lg) {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: vars.$z-index-modal-backdrop;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      
+      &.is-visible {
+        opacity: 1;
+        visibility: visible;
+      }
+    }
+  }
+  
+  .mobile-nav-toggle {
+    display: none;
+    
+    @include mx.media-down(lg) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: $touch-target-min-size;
+      height: $touch-target-min-size;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: vars.$text-primary;
+      
+      &:hover {
+        background: vars.$bg-lighter;
+        border-radius: vars.$border-radius-base;
+      }
+    }
+  }
+}
+
+// 響應式對話框 mixin
+@mixin responsive-dialog() {
+  .el-dialog {
+    @include mx.media-down(md) {
+      width: 95% !important;
+      margin: vars.$spacing-md auto;
+      
+      .el-dialog__header {
+        padding: vars.$spacing-md vars.$spacing-md vars.$spacing-sm;
+      }
+      
+      .el-dialog__body {
+        padding: vars.$spacing-md;
+      }
+      
+      .el-dialog__footer {
+        padding: vars.$spacing-sm vars.$spacing-md vars.$spacing-md;
+        
+        .el-button {
+          @include touch-friendly-button();
+        }
+      }
+    }
+  }
+}
+
+// 響應式頁面佈局 mixin
+@mixin responsive-page-layout() {
+  .member-page {
+    min-height: 100vh;
+    background: vars.$member-background;
+    
+    .member-container {
+      @include responsive-container();
+      padding-top: vars.$spacing-lg;
+      padding-bottom: vars.$spacing-lg;
+      
+      @include mx.media-down(md) {
+        padding-top: vars.$spacing-md;
+        padding-bottom: vars.$spacing-md;
+      }
+    }
+    
+    .page-header {
+      background: white;
+      padding: vars.$spacing-lg;
+      margin-bottom: vars.$spacing-lg;
+      border-radius: vars.$border-radius-lg;
+      box-shadow: vars.$shadow-light;
+      text-align: center;
+      
+      @include mx.media-down(md) {
+        padding: vars.$spacing-md;
+        margin-bottom: vars.$spacing-md;
+      }
+      
+      h1 {
+        margin: 0 0 vars.$spacing-sm 0;
+        color: vars.$member-primary;
+        font-size: vars.$h1-font-size;
+        font-weight: vars.$font-weight-bold;
+        
+        @include mx.media-down(md) {
+          font-size: vars.$h2-font-size;
+        }
+        
+        @include mx.media-down(sm) {
+          font-size: vars.$h3-font-size;
+        }
+      }
+      
+      p {
+        margin: 0;
+        color: vars.$text-secondary;
+        font-size: vars.$font-size-base;
+        
+        @include mx.media-down(sm) {
+          font-size: vars.$font-size-sm;
+        }
+      }
+    }
+    
+    .page-content {
+      background: white;
+      border-radius: vars.$border-radius-lg;
+      box-shadow: vars.$shadow-light;
+      overflow: hidden;
+    }
+  }
+}
+
+// 響應式工具類
+.responsive-hide {
+  @each $breakpoint, $value in $breakpoints {
+    @if $value > 0 {
+      &-#{$breakpoint}-down {
+        @include mx.media-down($breakpoint) {
+          display: none !important;
+        }
+      }
+      
+      &-#{$breakpoint}-up {
+        @include mx.media-up($breakpoint) {
+          display: none !important;
+        }
+      }
+    }
+  }
+}
+
+.responsive-show {
+  display: none !important;
+  
+  @each $breakpoint, $value in $breakpoints {
+    @if $value > 0 {
+      &-#{$breakpoint}-down {
+        @include mx.media-down($breakpoint) {
+          display: block !important;
+        }
+      }
+      
+      &-#{$breakpoint}-up {
+        @include mx.media-up($breakpoint) {
+          display: block !important;
+        }
+      }
+    }
+  }
+}
+
+// 響應式間距工具類
+@each $size, $value in (
+  'xs': vars.$spacing-xs,
+  'sm': vars.$spacing-sm,
+  'md': vars.$spacing-md,
+  'lg': vars.$spacing-lg,
+  'xl': vars.$spacing-xl,
+  'xxl': vars.$spacing-xxl
+) {
+  .responsive-spacing-#{$size} {
+    padding: $value;
+    
+    @include mx.media-down(md) {
+      padding: calc(#{$value} * 0.75);
+    }
+    
+    @include mx.media-down(sm) {
+      padding: calc(#{$value} * 0.5);
+    }
+  }
+  
+  .responsive-margin-#{$size} {
+    margin: $value;
+    
+    @include mx.media-down(md) {
+      margin: calc(#{$value} * 0.75);
+    }
+    
+    @include mx.media-down(sm) {
+      margin: calc(#{$value} * 0.5);
+    }
+  }
+}
+
+// 響應式文字大小工具類
+.responsive-text {
+  &-xs {
+    font-size: vars.$font-size-xs;
+    @include mx.media-up(md) { font-size: vars.$font-size-sm; }
+  }
+  
+  &-sm {
+    font-size: vars.$font-size-sm;
+    @include mx.media-up(md) { font-size: vars.$font-size-base; }
+  }
+  
+  &-base {
+    font-size: vars.$font-size-base;
+    @include mx.media-up(md) { font-size: vars.$font-size-lg; }
+  }
+  
+  &-lg {
+    font-size: vars.$font-size-lg;
+    @include mx.media-up(md) { font-size: vars.$font-size-xl; }
+  }
+  
+  &-xl {
+    font-size: vars.$font-size-xl;
+    @include mx.media-up(md) { font-size: vars.$font-size-xxl; }
+  }
+}
+
+// 可訪問性增強
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+// 高對比度模式支援
+@media (prefers-contrast: high) {
+  .el-button {
+    border-width: 2px;
+  }
+  
+  .el-card {
+    border-width: 2px;
+  }
+  
+  .el-input__wrapper {
+    border-width: 2px;
+  }
+}
+
+// 深色模式支援（預留）
+@media (prefers-color-scheme: dark) {
+  // 深色模式樣式將在未來實現
+}
